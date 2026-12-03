@@ -106,7 +106,7 @@ export default function HomeScreen() {
                   Hola, {usuario?.nombre}
                 </Text>
                 <Text style={s.subtitle}>
-                  Organiza tu próxima pichanga
+                  {usuario?.rol === 'admin' ? 'Panel de administrador' : 'Panel de jugador'}
                 </Text>
               </View>
 
@@ -120,6 +120,7 @@ export default function HomeScreen() {
               />
             </View>
 
+            <View style={s.panel}><Text style={s.eyebrow}>TORNEOS</Text><Text style={s.heading}>{usuario?.rol === 'admin' ? 'Organiza tus torneos' : 'Encuentra tu próximo torneo'}</Text><PrimaryButton label={usuario?.rol === 'admin' ? 'Gestionar torneos' : 'Explorar torneos'} onPress={() => router.push('/torneos')} /><PrimaryButton label="Mis estadísticas" variant="secondary" onPress={() => router.push('/stats')} /><PrimaryButton label="Asistente IA" variant="secondary" onPress={() => router.push('/chat')} /></View>
             <Text style={s.title}>Mis pichangas</Text>
 
             <Text style={s.subtitle}>
@@ -162,7 +163,6 @@ export default function HomeScreen() {
               onPress={() => router.push('/crear')}
             />
 
-            <PrimaryButton label="Asistente IA" variant="secondary" onPress={() => router.push('/chat')} />
 
             <SearchInput
               value={query}
@@ -174,6 +174,7 @@ export default function HomeScreen() {
               {filters.map(([key, label]) => (
                 <PrimaryButton
                   key={key}
+                  style={{flexBasis: '47%', flexGrow: 1}}
                   label={label}
                   variant={
                     filter === key

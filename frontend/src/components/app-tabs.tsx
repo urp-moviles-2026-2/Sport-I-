@@ -22,7 +22,7 @@ export default function AppTabs() {
             <BottomTabButton label="Torneos" iconName="trophy-outline" activeIconName="trophy" />
           </TabTrigger>
           <TabTrigger name="stats" href="/stats" asChild>
-            <BottomTabButton label="Stats" iconName="stats-chart-outline" activeIconName="stats-chart" />
+            <BottomTabButton label="Estadísticas" iconName="stats-chart-outline" activeIconName="stats-chart" />
           </TabTrigger>
           <TabTrigger name="perfil" href="/perfil" asChild>
             <BottomTabButton label="Perfil" iconName="person-outline" activeIconName="person" />

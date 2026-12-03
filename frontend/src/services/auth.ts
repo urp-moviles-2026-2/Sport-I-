@@ -1,8 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
-export type Usuario = { id: string; correo: string; nombre: string };
+export type Usuario = { id: string; correo: string; nombre: string; rol: 'admin' | 'jugador' };
 const aUsuario = (u: User | null | undefined): Usuario | null => u ? {
-  id: u.id, correo: u.email || '', nombre: u.user_metadata?.nombre || u.email?.split('@')[0] || 'Jugador',
+  rol: u.app_metadata?.rol === 'admin' ? 'admin' : 'jugador', id: u.id, correo: u.email || '', nombre: u.user_metadata?.nombre || u.email?.split('@')[0] || 'Jugador',
 } : null;
 export async function registrar({ nombre, correo, clave }: { nombre: string; correo: string; clave: string }) {
   const { data, error } = await supabase.auth.signUp({ email: correo, password: clave, options: { data: { nombre } } });

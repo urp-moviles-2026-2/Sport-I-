@@ -15,7 +15,7 @@ export default function PerfilScreen() {
     <ScreenPlaceholder
       title="Perfil"
       symbol="☻"
-      message={`Hola, ${usuario?.nombre ?? 'jugador'} (${usuario?.correo ?? ''}). Hay ${abiertas} pichangas abiertas.`}
+      message={`Hola, ${usuario?.nombre ?? 'jugador'} (${usuario?.correo ?? ''}). Rol: ${usuario?.rol === 'admin' ? 'Administrador' : 'Jugador'}. Hay ${abiertas} pichangas abiertas.`}
     >
       <PrimaryButton label="Asistente IA" onPress={() => router.push('/chat')} />
       <PrimaryButton

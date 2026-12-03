@@ -8,8 +8,8 @@ import { FormField } from '../components/sport/FormField';
 import { SportColors as c, SportSpacing as sp, SportRadius as r } from '../theme';
 import { preguntar } from '../services/asistente';
 
-const BIENVENIDA = { id: 'bienvenida', rol: 'asistente', texto: '¡Hola! Soy el asistente IA de PelotaYa. Puedo ayudarte a organizar tus pichangas y a conocer las funciones de la app. ¿En qué te ayudo?' };
-const SUGERENCIAS = ['¿Qué puedo hacer en esta app?', '¿Cómo creo una pichanga?', '¿Cómo busco mis pichangas?'];
+const BIENVENIDA = { id: 'bienvenida', rol: 'asistente', texto: '¡Hola! Soy el asistente IA de PelotaYa. Puedo ayudarte a organizar tus pichangas y torneos y a conocer las funciones de la app. ¿En qué te ayudo?' };
+const SUGERENCIAS = ['¿Qué puedo hacer en esta app?', '¿Cómo creo una pichanga?', '¿Cómo encuentro torneos?', '¿Dónde veo mis estadísticas?'];
 
 export default function ChatScreen() {
   const [mensajes, setMensajes] = useState([BIENVENIDA]);
@@ -34,11 +34,7 @@ export default function ChatScreen() {
       const respuesta = await preguntar(historial);
       setMensajes(prev => [...prev, { id: `${id}-a`, rol: 'asistente', texto: respuesta }]);
     } catch (error) {
-      console.log("ERROR COMPLETO:", error);
-      console.log("CODIGO:", error?.code);
-      console.log("MENSAJE:", error?.message);
-      console.log("DETALLES:", error?.stack);
-      setMensajes(prev => [...prev, { id: `${id}-e`, rol: 'asistente', esError: true, texto: 'No pude responder en este momento. Revisa tu conexión e inténtalo de nuevo.' }]);
+      setMensajes(prev => [...prev, { id: `${id}-e`, rol: 'asistente', esError: true, texto: /configurar Firebase/.test(error?.message || '') ? 'Falta configurar Firebase AI Logic en el archivo .env.' : 'No pude responder. Revisa tu conexión o la configuración de Firebase e inténtalo de nuevo.' }]);
     } finally {
       ocupado.current = false;
       setEscribiendo(false);
@@ -51,7 +47,7 @@ export default function ChatScreen() {
         <View style={s.encabezado}>
           <PrimaryButton label="Volver" variant="secondary" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
           <Text style={s.marca}>PELOTAYA  /  ASISTENTE IA</Text>
-          <Text style={s.subtitulo}>Tu guía para organizar pichangas</Text>
+          <Text style={s.subtitulo}>Tu guía de pichangas y torneos</Text>
         </View>
         <FlatList ref={lista} data={mensajes} keyExtractor={m => m.id} contentContainerStyle={s.lista}
           keyboardShouldPersistTaps="handled" onContentSizeChange={() => lista.current?.scrollToEnd({ animated: true })}

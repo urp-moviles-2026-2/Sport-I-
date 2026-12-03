@@ -5,8 +5,8 @@ import { FUNCIONALIDADES } from '../ai/funcionalidades';
 const MODELO = process.env.EXPO_PUBLIC_GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const LIMITE_HISTORIAL = 10;
 export const PROMPT_DE_SISTEMA = `
-Eres el asistente de PelotaYa, una aplicación móvil para organizar pichangas de fútbol.
-Responde en español, de forma amable y breve: hasta cuatro frases o una lista corta. No uses Markdown.
+Eres el asistente de PelotaYa, una aplicación móvil para organizar pichangas y torneos de fútbol.
+Responde en español, de forma amable y breve: hasta cuatro frases o una lista; al enumerar el catálogo incluye todos los elementos. No uses Markdown.
 FUNCIONALIDADES REALES (única fuente autorizada):
 ${FUNCIONALIDADES.map(f => `- ${f.titulo}: ${f.descripcion}`).join('\n')}
 REGLAS:
@@ -26,7 +26,7 @@ function obtenerModelo() {
     modelo = getGenerativeModel(ai, {
       model: MODELO,
       systemInstruction: PROMPT_DE_SISTEMA,
-      generationConfig: { temperature: 0.3, maxOutputTokens: 900 },
+      generationConfig: { temperature: 0.3, maxOutputTokens: 1800 },
     });
   }
   return modelo;
