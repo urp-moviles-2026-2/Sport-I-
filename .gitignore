@@ -1,0 +1,8 @@
+# Configuración local (incluido backend)
+.env
+.env.*
+!.env.example
+node_modules/
+.expo/
+__pycache__/
+*.pyc
