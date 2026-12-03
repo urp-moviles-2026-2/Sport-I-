@@ -18,6 +18,7 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={estaLogueado}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="chat" options={{ headerShown: false }} />
         <Stack.Screen name="crear" options={{ presentation: 'modal', headerShown: true, title: 'Crear pichanga' }} />
         <Stack.Screen name="subir-resultado" options={{ presentation: 'modal', headerShown: true, title: 'Subir resultado' }} />
         <Stack.Screen name="notificaciones" options={{ presentation: 'modal', headerShown: true, title: 'Notificaciones' }} />

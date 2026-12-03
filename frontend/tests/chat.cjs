@@ -1,0 +1,31 @@
+// Prueba del contrato del servicio con proveedor simulado; no consume cuota de Gemini.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const read = file => fs.readFileSync(path.join(__dirname, '../src', file), 'utf8');
+const catalog = vm.runInNewContext(read('ai/funcionalidades.js').replace('export const', 'const') + '\nFUNCIONALIDADES');
+assert.ok(catalog.length >= 4);
+assert.equal(new Set(catalog.map(f => f.id)).size, catalog.length);
+assert.ok(catalog.every(f => f.id && f.titulo && f.descripcion));
+let options, received, fail = false, empty = false;
+const context = { FUNCIONALIDADES: catalog, process: { env: {} }, obtenerApp: () => ({}), getAI: () => ({}), GoogleAIBackend: class {}, getGenerativeModel: (_, config) => { options = config; return { async generateContent({contents}) { received = contents; if (fail) throw Error('offline'); return { response: { text: () => empty ? ' ' : 'Respuesta simulada' } }; } }; } };
+const service = vm.runInNewContext(read('services/asistente.js').replace(/^import .*;$/gm, '').replace(/export /g, '') + '\n({ preguntar, PROMPT_DE_SISTEMA })', context);
+const user = texto => ({ rol: 'usuario', texto });
+const bot = texto => ({ rol: 'asistente', texto });
+(async () => {
+  assert.equal(await service.preguntar([{id:'bienvenida', ...bot('Hola')}, user('¿Qué puedo hacer en esta app?')]), 'Respuesta simulada');
+  assert.equal(received.length, 1); assert.equal(received[0].role, 'user');
+  assert.ok(catalog.every(f => options.systemInstruction.includes(f.titulo)));
+  assert.ok(options.systemInstruction.includes('No inventes'));
+  await service.preguntar([user('primera'), bot('respuesta'), user('seguimiento')]);
+  assert.equal(received.length, 3);
+  await service.preguntar([user('falló'), {...bot('error'), esError:true}, user('reintento')]);
+  assert.equal(received.length, 1); assert.equal(received[0].parts.length, 2);
+  await service.preguntar(Array.from({length: 21}, (_, i) => i%2 ? bot('a') : user('u')));
+  assert.ok(received.length <= 10); assert.equal(received[0].role, 'user');
+  await assert.rejects(service.preguntar([bot('hola')]));
+  fail = true; await assert.rejects(service.preguntar([user('offline')]), /offline/);
+  fail = false; empty = true; await assert.rejects(service.preguntar([user('vacío')]), /vacía/);
+  console.log('OK: catálogo, prompt, historial, seguimiento, recuperación de error y respuesta vacía. Proveedor simulado.');
+})().catch(e => { console.error(e); process.exitCode = 1; });

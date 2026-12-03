@@ -162,6 +162,8 @@ export default function HomeScreen() {
               onPress={() => router.push('/crear')}
             />
 
+            <PrimaryButton label="Asistente IA" variant="secondary" onPress={() => router.push('/chat')} />
+
             <SearchInput
               value={query}
               onChangeText={setQuery}
