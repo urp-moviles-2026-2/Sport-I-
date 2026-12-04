@@ -25,6 +25,7 @@ function RootNavigator() {
           }}
           />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="comunidad" options={{ headerShown: true, title: "Mis grupos" }} />
         <Stack.Screen name="chat" options={{ headerShown: false }} />
         <Stack.Screen name="crear" options={{ presentation: 'modal', headerShown: true, title: 'Crear pichanga' }} />
         <Stack.Screen name="subir-resultado" options={{ presentation: 'modal', headerShown: true, title: 'Subir resultado' }} />

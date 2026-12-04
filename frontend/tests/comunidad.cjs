@@ -1,0 +1,28 @@
+// Ejecutar tras compilar model.ts con TypeScript (ver docs/integracion-comunidad.md).
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const m = require(path.resolve(process.argv[2] || './.comunidad-test/model.js'));
+const grupo = {id:'g',nombre:'Amigos',jugadores:Array.from({length:15},(_,i)=>`Jugador ${i+1}`)};
+let j=m.crearJornada(grupo,'Copa',5,true,'goles',2);
+assert.equal(j.partidos.length,3); assert.equal(j.equipos.length,3); assert.equal(new Set(j.equipos.flat()).size,15);
+assert.throws(()=>m.crearJornada(grupo,'Copa',7,true,'tiempo',10));
+assert.throws(()=>m.crearJornada(grupo,'Copa',5,true,'goles',0));
+let p={...j.partidos[0],estado:'en_juego'};
+assert.throws(()=>m.agregarGol(j,p,{autor:'Jugador 6',asistencia:null,equipo:0},0));
+assert.throws(()=>m.agregarGol(j,p,{autor:'Jugador 1',asistencia:'Jugador 6',equipo:0},0));
+p=m.agregarGol(j,p,{autor:'Jugador 1',asistencia:'Jugador 2',equipo:0},0);
+p=m.agregarGol(j,p,{autor:'Jugador 1',asistencia:null,equipo:0},0);
+assert.equal(p.estado,'finalizado'); assert.equal(m.marcador(p,0),2);
+assert.throws(()=>m.agregarGol(j,p,{autor:'Jugador 1',asistencia:null,equipo:0},0));
+j={...j,partidos:[p,...j.partidos.slice(1)]};
+assert.equal(m.tabla(j)[0].puntos,3);assert.equal(m.ranking(j)[0].goles,2);assert.equal(m.ranking(j)[1].asistencias,1);
+assert.throws(()=>m.votar(j,'Jugador 2','Jugador 1'));
+j={...j,partidos:j.partidos.map(p=>m.finalizar(p,0))};
+assert.throws(()=>m.votar(j,'Jugador 1','Jugador 1'));
+j=m.votar(j,'Jugador 2','Jugador 1');assert.equal(m.ranking(j)[0].votos,1);assert.throws(()=>m.votar(j,'Jugador 2','Jugador 3'));
+const t=m.crearJornada({...grupo,jugadores:grupo.jugadores.slice(0,10)},'Amistoso',5,false,'tiempo',10);
+assert.equal(m.restante(t.partidos[0],1000),600000);
+assert.equal(m.restante({...t.partidos[0],venceEn:2000},1500),500);
+assert.equal(m.restante({...t.partidos[0],venceEn:2000},2500),0);
+assert.throws(()=>m.agregarGol(t,{...t.partidos[0],estado:'en_juego',venceEn:2000},{autor:'Jugador 1',asistencia:null,equipo:0},2500));
+console.log('OK: equipos, triangular, goles, asistencias, clasificación, votos y cronómetro.');

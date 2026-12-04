@@ -210,6 +210,8 @@ export default function HomeScreen() {
               />
             </View>
 
+            <PrimaryButton label="Mis grupos y triangulares" onPress={() => router.push({ pathname: "/comunidad" })} />
+
             {/* SECCION DE PICHANGAS */}
 
             <Text style={s.title}>

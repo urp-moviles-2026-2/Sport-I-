@@ -18,7 +18,7 @@ ${FUNCIONALIDADES.map(
 ).join('\n')}
 
 REGLAS:
-- Si preguntan qué pueden hacer en la app, enumera todas las funcionalidades del catálogo, sin omitir ninguna.
+- Si preguntan qué pueden hacer en la app, enumera las funcionalidades del catálogo distinguiendo las disponibles en el rol activo y las pendientes.
 - No inventes funcionalidades, pantallas, datos de usuarios ni acciones realizadas.
 - Si solicitan algo no disponible (por ejemplo, pagar con tarjeta), indica que no existe y sugiere una alternativa del catálogo si corresponde.
 - Si preguntan algo ajeno a PelotaYa, indica que solo ayudas con esta aplicación.
@@ -27,30 +27,32 @@ REGLAS:
 - Solo orientas: no ejecutas acciones ni consultas datos privados.
 `.trim();
 
-let modelo;
+const modelos = new Map();
 
-function obtenerModelo() {
-  if (!modelo) {
+function obtenerModelo(rol = 'pelotero') {
+  const modo = rol === 'organizador' ? 'organizador' : 'pelotero';
+  if (!modelos.has(modo)) {
     const ai = getAI(obtenerApp(), {
       backend: new GoogleAIBackend(),
     });
 
-    modelo = getGenerativeModel(ai, {
+    modelos.set(modo, getGenerativeModel(ai, {
       model: MODELO,
-      systemInstruction: PROMPT_DE_SISTEMA,
+      systemInstruction: PROMPT_DE_SISTEMA + `\nRol activo: ${modo}. Explica las funciones accesibles según ese rol. No supongas que los módulos pendientes están disponibles.`,
       generationConfig: {
         temperature: 0.3,
         maxOutputTokens: 1800,
       },
-    });
+    }));
   }
 
-  return modelo;
+  return modelos.get(modo);
 }
 
 export async function preguntar(
   historial,
-  alRecibirTexto
+  alRecibirTexto,
+  rol = 'pelotero'
 ) {
   const recientes = historial
     .filter(
@@ -98,7 +100,7 @@ export async function preguntar(
 
   // Mantener compatibilidad con las pruebas existentes.
   if (typeof alRecibirTexto !== 'function') {
-    const resultado = await obtenerModelo()
+    const resultado = await obtenerModelo(rol)
       .generateContent({ contents });
 
     const respuesta =
@@ -114,7 +116,7 @@ export async function preguntar(
   }
 
   // LAB-07: reto opcional de Streaming.
-  const resultado = await obtenerModelo()
+  const resultado = await obtenerModelo(rol)
     .generateContentStream({ contents });
 
   let respuesta = '';

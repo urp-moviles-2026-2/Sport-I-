@@ -441,6 +441,8 @@ export default function PerfilScreen() {
 
         <View style={styles.menuCard}>
 
+          {!esOrganizador && opcion("people-outline", "Mis grupos y triangulares", () => router.push({ pathname: "/comunidad" }))}
+
           {opcion(
             'trophy-outline',
             esOrganizador

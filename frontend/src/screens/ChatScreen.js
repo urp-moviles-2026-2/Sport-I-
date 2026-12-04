@@ -20,6 +20,7 @@ import {
   SportRadius as r,
 } from '../theme';
 import { preguntar } from '../services/asistente';
+import { useSesion } from '../context/SesionContext';
 
 const BIENVENIDA = {
   id: 'bienvenida',
@@ -30,13 +31,18 @@ const BIENVENIDA = {
 const SUGERENCIAS = [
   '¿Qué puedo hacer en esta app?',
   '¿Cómo creo una pichanga?',
-  '¿Cómo encuentro torneos?',
-  '¿Dónde veo mis estadísticas?',
-  '¿Cómo inscribo a mi equipo en un torneo?',
-  '¿Cómo consulto los resultados de un torneo?',
+  '¿Cómo creo un grupo privado?',
+  '¿Cómo funciona el triangular?',
+  '¿Cómo solicito ser organizador?',
+  '¿Cómo voto por el MVP?',
 ];
 
 export default function ChatScreen() {
+  const { usuario, rolActivo } = useSesion();
+  return <ChatPorRol key={`${usuario?.id ?? "anon"}-${rolActivo}`} rolActivo={rolActivo} />;
+}
+
+function ChatPorRol({ rolActivo }) {
   const [mensajes, setMensajes] = useState([BIENVENIDA]);
   const [escribiendo, setEscribiendo] = useState(false);
 
@@ -115,7 +121,8 @@ export default function ChatScreen() {
       // Recibir la respuesta mediante Streaming.
       const respuesta = await preguntar(
         historial,
-        actualizarRespuesta
+        actualizarRespuesta,
+        rolActivo
       );
 
       // Consolidar la respuesta final.
@@ -170,7 +177,7 @@ export default function ChatScreen() {
           </Text>
 
           <Text style={s.subtitulo}>
-            Tu guía de pichangas y torneos
+            {rolActivo === "organizador" ? "Guía para organizadores" : "Guía para peloteros"}
           </Text>
 
           <PrimaryButton
@@ -255,7 +262,7 @@ export default function ChatScreen() {
                     PREGUNTAS SUGERIDAS
                   </Text>
 
-                  {SUGERENCIAS.map(p => (
+                  {(rolActivo === 'organizador' ? ['¿Qué puedo hacer como organizador?', '¿Cómo cambio de rol?', '¿Qué funciones están pendientes?'] : SUGERENCIAS).map(p => (
                     <PrimaryButton
                       key={p}
                       label={p}
