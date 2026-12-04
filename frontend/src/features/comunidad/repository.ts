@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
-import { vacio, type Comunidad, type Grupo } from './model';
+import { vacio, type Comunidad, type Grupo, type Jornada } from './model';
 export interface ComunidadRepository {
   cargar(userId: string): Promise<Comunidad>;
   guardar(userId: string, datos: Comunidad, anteriores: Comunidad): Promise<void>;
@@ -30,6 +30,18 @@ async function guardarGrupo(g: Grupo, anterior?: Grupo) {
   });
   if(error) throw Error(error.message);
 }
+async function listarJornadas(): Promise<Jornada[]> {
+  const {data,error} = await supabase.rpc('py_listar_jornadas');
+  if (error) throw Error(error.message);
+  if (!Array.isArray(data)) throw Error('Respuesta de jornadas inválida.');
+  return data as Jornada[];
+}
+async function guardarJornada(j: Jornada, anterior?: Jornada) {
+  const {error} = await supabase.rpc('py_guardar_jornada', {
+    p_jornada:j, p_anterior:anterior ?? null,
+  });
+  if (error) throw Error(error.message);
+}
 export const comunidadRepository: ComunidadRepository = {
   async cargar(userId) {
     await validarSesion(userId);
@@ -39,7 +51,11 @@ export const comunidadRepository: ComunidadRepository = {
     const faltantes = datos.grupos.filter(g => !grupos.some(r=>r.id===g.id));
     for (const g of faltantes) await guardarGrupo(g);
     if (faltantes.length) grupos = await listar();
-    return {...datos, grupos};
+    let jornadas = await listarJornadas();
+    const pendientes = datos.jornadas.filter(j => !jornadas.some(r=>r.id===j.id && r.grupoId===j.grupoId));
+    for (const j of pendientes) await guardarJornada(j);
+    if (pendientes.length) jornadas = await listarJornadas();
+    return {...datos, grupos, jornadas};
   },
   async guardar(userId, datos, anteriores) {
     await validarSesion(userId);
@@ -47,7 +63,11 @@ export const comunidadRepository: ComunidadRepository = {
       const previo = anteriores.grupos.find(a=>a.id===g.id);
       if (!previo || JSON.stringify(previo) !== JSON.stringify(g)) await guardarGrupo(g,previo);
     }
-    // Jornadas, goles, votos y avisos continúan locales hasta su migración específica.
+    for (const j of datos.jornadas) {
+      const previo = anteriores.jornadas.find(a=>a.id===j.id && a.grupoId===j.grupoId);
+      if (!previo || JSON.stringify(previo) !== JSON.stringify(j)) await guardarJornada(j,previo);
+    }
+    // Avisos continúan locales hasta su migración específica.
     await AsyncStorage.setItem(clave(userId), JSON.stringify(datos));
   },
 };
