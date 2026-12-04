@@ -34,7 +34,7 @@ function ComunidadLocal({userId}:{userId:string}) {
   const [asistencia,setAsistencia] = useState('');
   const [votante,setVotante] = useState('');
   const [candidato,setCandidato] = useState('');
-  useEffect(()=>{let activo=true; comunidadRepository.cargar(userId).then(d=>{if(activo)setDatos(d);}).catch(e=>{if(activo)setError(e instanceof Error?e.message:'No se pudieron cargar los grupos.');}).finally(()=>{if(activo)setCargando(false);}); return ()=>{activo=false;};},[userId]);
+  useEffect(()=>{let activo=true; comunidadRepository.cargar(userId).then(d=>{if(activo)setDatos(d);}).catch(e=>{if(activo)setError(e instanceof Error?e.message:'No se pudo cargar la comunidad.');}).finally(()=>{if(activo)setCargando(false);}); return ()=>{activo=false;};},[userId]);
   useEffect(()=>{const t=setInterval(()=>setAhora(Date.now()),250);return ()=>clearInterval(t);},[]);
   const grupo=datos.grupos.find(g=>g.id===grupoId);
   const jornada=datos.jornadas.find(j=>j.id===jornadaId);
@@ -47,11 +47,8 @@ function ComunidadLocal({userId}:{userId:string}) {
   const actualizarPartido = (fn:(j:Jornada,p:Encuentro)=>Encuentro) => {
     if(!jornada||!partido)return Promise.resolve(false);
     return guardar(d=>{
-      const anterior=d.jornadas.find(j=>j.id===jornada.id);
       const jornadas=d.jornadas.map(j=>j.id===jornada.id?{...j,partidos:j.partidos.map(p=>p.id===partido.id?fn(j,p):p)}:j);
-      const actual=jornadas.find(j=>j.id===jornada.id);
-      const fin=anterior&&actual&&!terminada(anterior)&&terminada(actual);
-      return {...d,jornadas,avisos:fin&&actual?[{id:idLocal(),titulo:'Jornada finalizada',mensaje:`${actual.nombre}: votación MVP disponible.`,fecha:new Date().toISOString(),leida:false},...d.avisos]:d.avisos};
+      return {...d,jornadas};
     });
   };
   const cerrarPartido=()=>actualizarPartido((_,p)=>finalizar(p,Date.now()));
@@ -59,12 +56,12 @@ function ComunidadLocal({userId}:{userId:string}) {
     const jugadores=miembros.split(/[,\n]/).map(n=>n.trim()).filter(Boolean);
     if(!nombre.trim()||jugadores.length<2||jugadores.length>100||new Set(jugadores.map(n=>n.toLowerCase())).size!==jugadores.length){setError('Ingresa el nombre del grupo y entre 2 y 100 jugadores con nombres únicos.');return;}
     const g={id:idLocal(),nombre:nombre.trim(),jugadores};
-    if(await guardar(d=>({...d,grupos:[...d.grupos,g],avisos:[{id:idLocal(),titulo:'Grupo creado',mensaje:g.nombre,fecha:new Date().toISOString(),leida:false},...d.avisos]}))){setGrupoId(g.id);setExcluidos([]);setNombre('');setMiembros('');}
+    if(await guardar(d=>({...d,grupos:[...d.grupos,g]}))){setGrupoId(g.id);setExcluidos([]);setNombre('');setMiembros('');}
   };
   const nuevaJornada=async()=>{
     if(!grupo)return;
     try{const j=crearJornada({...grupo,jugadores:grupo.jugadores.filter(n=>!excluidos.includes(n))},titulo,modalidad,formato==='triangular',regla,Number(limite));
-      if(await guardar(d=>({...d,jornadas:[...d.jornadas,j],avisos:[{id:idLocal(),titulo:'Jornada creada',mensaje:j.nombre,fecha:new Date().toISOString(),leida:false},...d.avisos]}))){setJornadaId(j.id);setTitulo('');setAutor('');setAsistencia('');setVotante('');setCandidato('');}
+      if(await guardar(d=>({...d,jornadas:[...d.jornadas,j]}))){setJornadaId(j.id);setTitulo('');setAutor('');setAsistencia('');setVotante('');setCandidato('');}
     }catch(e){setError(e instanceof Error?e.message:'Revisa los datos.');}
   };
   const registrarGol=async()=>{
@@ -75,9 +72,9 @@ function ComunidadLocal({userId}:{userId:string}) {
   const tiempo=partido?Math.ceil(restante(partido,ahora)/1000):0;
   const jugadoresGol=jornada && partido && [partido.local,partido.visitante].includes(equipoGol)?jornada.equipos[equipoGol]:[];
   return <SafeAreaView style={c.page} edges={['left','right','bottom']}><ScrollView contentContainerStyle={c.content} keyboardShouldPersistTaps="handled">
-    <Text style={c.title}>Mi comunidad</Text><Text style={c.muted}>Grupos sincronizados con Supabase · Jornadas, goles y votos todavía locales. No afecta ELO oficial.</Text>
+    <Text style={c.title}>Mi comunidad</Text><Text style={c.muted}>Grupos, jornadas, goles y votos sincronizados con Supabase. No afecta ELO oficial.</Text>
     {error!==''&&<Text style={c.error}>{error}</Text>}{ocupado&&<ActivityIndicator color="#BEF829"/>}
-    {cargando?<ActivityIndicator color="#BEF829"/>:null}<PrimaryButton label="Actualizar grupos" variant="secondary" disabled={ocupado||cargando} onPress={()=>{setCargando(true);setError('');void comunidadRepository.cargar(userId).then(setDatos).catch(e=>setError(e instanceof Error?e.message:'No se pudo actualizar.')).finally(()=>setCargando(false));}}/>
+    {cargando?<ActivityIndicator color="#BEF829"/>:null}<PrimaryButton label="Actualizar comunidad" variant="secondary" disabled={ocupado||cargando} onPress={()=>{setCargando(true);setError('');void comunidadRepository.cargar(userId).then(setDatos).catch(e=>setError(e instanceof Error?e.message:'No se pudo actualizar.')).finally(()=>setCargando(false));}}/>
     {!cargando&&!grupo&&<><Tarjeta><Text style={c.heading}>Crear grupo de amigos</Text><Campo value={nombre} onChangeText={setNombre} placeholder="Nombre del grupo" maxLength={80}/><Campo value={miembros} onChangeText={setMiembros} placeholder="Jugadores, separados por comas o líneas" multiline/><Text style={c.muted}>Para un amistoso 5v5 agrega 10 nombres; para un triangular 5v5, 15. Usa nombres distintos.</Text><PrimaryButton label="Crear grupo" disabled={ocupado} onPress={()=>void crearGrupo()}/></Tarjeta><Text style={c.heading}>Mis grupos ({datos.grupos.length})</Text>{datos.grupos.map(g=><Tarjeta key={g.id}><Text style={c.text}>{g.nombre} · {g.jugadores.length} jugadores</Text><PrimaryButton label="Abrir grupo" variant="secondary" onPress={()=>{setGrupoId(g.id);setExcluidos([]);}}/></Tarjeta>)}</>}
     {grupo&&!jornada&&<><PrimaryButton label="Volver a mis grupos" variant="secondary" onPress={()=>setGrupoId('')}/><Tarjeta><Text style={c.heading}>{grupo.nombre}</Text><Text style={c.text}>{grupo.jugadores.join(' · ')}</Text><Campo value={miembros} onChangeText={setMiembros} placeholder="Agregar jugadores (separados por comas)"/><PrimaryButton label="Agregar integrantes" disabled={ocupado} onPress={()=>void guardar(d=>{const nuevos=miembros.split(/[,\n]/).map(n=>n.trim()).filter(Boolean);const actual=d.grupos.find(g=>g.id===grupo.id);if(!actual)throw Error('Grupo no encontrado.');const lista=[...actual.jugadores,...nuevos];if(!nuevos.length||lista.length>100||new Set(lista.map(n=>n.toLowerCase())).size!==lista.length)throw Error('Revisa los nombres duplicados o vacíos.');return {...d,grupos:d.grupos.map(g=>g.id===grupo.id?{...g,jugadores:lista}:g)};}).then(ok=>{if(ok)setMiembros('');})}/><PrimaryButton label="Mezclar orden de jugadores" variant="secondary" disabled={ocupado} onPress={()=>void guardar(d=>{const actual=d.grupos.find(g=>g.id===grupo.id);if(!actual)throw Error('Grupo no encontrado.');const lista=[...actual.jugadores];for(let i=lista.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[lista[i],lista[k]]=[lista[k],lista[i]];}return {...d,grupos:d.grupos.map(g=>g.id===grupo.id?{...g,jugadores:lista}:g)};})}/></Tarjeta>
     <Tarjeta><Text style={c.heading}>Nueva jornada</Text><Text style={c.muted}>Selecciona participantes ({grupo.jugadores.length-excluidos.length})</Text><View style={c.row}>{grupo.jugadores.map(n=><PrimaryButton key={n} label={n} variant={excluidos.includes(n)?"secondary":"primary"} onPress={()=>setExcluidos(prev=>prev.includes(n)?prev.filter(x=>x!==n):[...prev,n])}/>)}</View><Campo value={titulo} onChangeText={setTitulo} placeholder="Nombre de la jornada"/><Opciones valores={[5,6,7] as const} valor={modalidad} onChange={setModalidad} label={v=>`${v} vs ${v}`}/><Opciones valores={['amistoso','triangular'] as const} valor={formato} onChange={setFormato}/><Opciones valores={['tiempo','goles'] as const} valor={regla} onChange={v=>{setRegla(v);setLimite(v==='goles'?'2':'10');}}/><Campo value={limite} onChangeText={setLimite} keyboardType="number-pad" placeholder={regla==='tiempo'?'Minutos':'Goles para ganar'}/><Text style={c.muted}>Se requieren {(formato==='triangular'?3:2)*modalidad} jugadores. Se distribuyen por orden entre los seleccionados.</Text><PrimaryButton label="Crear jornada" disabled={ocupado} onPress={()=>void nuevaJornada()}/></Tarjeta>

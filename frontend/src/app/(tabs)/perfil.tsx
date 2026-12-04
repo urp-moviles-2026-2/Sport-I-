@@ -23,6 +23,7 @@ import { PrimaryButton } from '@/components/sport';
 import { useSesion } from '@/context/SesionContext';
 
 import { actualizarPerfil } from '@/services/usuarios';
+import { elegirYSubirAvatar, quitarAvatar } from '@/services/avatar';
 
 export default function PerfilScreen() {
   const router = useRouter();
@@ -43,6 +44,8 @@ export default function PerfilScreen() {
   const [nombre, setNombre] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [errorEdicion, setErrorEdicion] = useState('');
+  const [guardandoFoto, setGuardandoFoto] = useState(false);
+  const [errorFoto, setErrorFoto] = useState('');
 
   const esOrganizador =
     rolActivo === 'organizador' && puedeOrganizar;
@@ -104,6 +107,35 @@ export default function PerfilScreen() {
 
     } finally {
       setGuardando(false);
+    }
+  };
+
+  const cambiarFoto = async () => {
+    if (!usuario?.id || !perfil || guardandoFoto) return;
+    setGuardandoFoto(true);
+    setErrorFoto('');
+    try {
+      if (await elegirYSubirAvatar(usuario.id, perfil.avatar_url)) {
+        await refrescarPerfil();
+      }
+    } catch (e) {
+      setErrorFoto(e instanceof Error ? e.message : 'No se pudo subir la foto.');
+    } finally {
+      setGuardandoFoto(false);
+    }
+  };
+
+  const eliminarFoto = async () => {
+    if (!usuario?.id || !perfil?.avatar_url || guardandoFoto) return;
+    setGuardandoFoto(true);
+    setErrorFoto('');
+    try {
+      await quitarAvatar(usuario.id, perfil.avatar_url);
+      await refrescarPerfil();
+    } catch (e) {
+      setErrorFoto(e instanceof Error ? e.message : 'No se pudo quitar la foto.');
+    } finally {
+      setGuardandoFoto(false);
     }
   };
 
@@ -258,6 +290,25 @@ export default function PerfilScreen() {
           <Text style={styles.profileName}>
             {nombreActual}
           </Text>
+
+          <Text style={styles.info}>
+            Foto opcional y pública para quien tenga el enlace. Máximo 2 MB.
+          </Text>
+          <PrimaryButton
+            label={guardandoFoto ? 'Procesando foto...' : 'Cambiar foto de perfil'}
+            variant="secondary"
+            disabled={guardandoFoto || cargandoPerfil || !perfil}
+            onPress={() => { void cambiarFoto(); }}
+          />
+          {!!perfil?.avatar_url && (
+            <PrimaryButton
+              label="Quitar foto"
+              variant="secondary"
+              disabled={guardandoFoto || cargandoPerfil}
+              onPress={() => { void eliminarFoto(); }}
+            />
+          )}
+          {!!errorFoto && <Text style={styles.error}>{errorFoto}</Text>}
 
           <View style={styles.roleBadge}>
             <Ionicons
