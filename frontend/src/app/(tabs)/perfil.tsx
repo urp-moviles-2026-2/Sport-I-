@@ -60,6 +60,16 @@ Pichangas abiertas: ${abiertas}.`
           }
         />
       )}
+       
+{!puedeOrganizar && !cargandoPerfil && (
+  <PrimaryButton
+    label="Solicitar ser organizador"
+    onPress={() =>
+      router.push('/solicitar-organizador')
+    }
+  />
+)}
+        
 
       <PrimaryButton
         label="Actualizar permisos"

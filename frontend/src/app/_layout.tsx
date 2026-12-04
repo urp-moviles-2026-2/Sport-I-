@@ -17,6 +17,13 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={estaLogueado}>
+        <Stack.Screen
+        name="solicitar-organizador"
+        options={{
+         title: 'Ser organizador',
+          headerShown: true,
+          }}
+          />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="chat" options={{ headerShown: false }} />
         <Stack.Screen name="crear" options={{ presentation: 'modal', headerShown: true, title: 'Crear pichanga' }} />
