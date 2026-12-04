@@ -492,6 +492,9 @@ export default function PerfilScreen() {
 
         <View style={styles.menuCard}>
 
+          {!esOrganizador && opcion("shield-outline", "Mis equipos", () => router.push("/equipos"))}
+          {opcion("medal-outline", "Mis insignias", () => router.push("/competicion/insignias"))}
+          {opcion("stats-chart-outline", "Rendimiento competitivo", () => router.push("/competicion/rendimiento"))}
           {!esOrganizador && opcion("people-outline", "Mis grupos y triangulares", () => router.push({ pathname: "/comunidad" }))}
 
           {opcion(

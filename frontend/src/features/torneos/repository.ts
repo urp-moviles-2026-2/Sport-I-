@@ -7,18 +7,14 @@ import { crearMockTorneosRepository } from "./mockRepository";
 import { registrarUsuarioLocal } from "../shared/localDatabase";
 
 export function useTorneosRepository() {
-  const { usuario, estado } = useSesion();
+  const { usuario, estado, perfil, puedeOrganizar: permiso, rolActivo } = useSesion();
 
   const userId = usuario?.id ?? null;
-  const nombre = usuario?.nombre ?? "";
+  const nombre = perfil?.nombre ?? usuario?.nombre ?? "";
 
   // Permisos provisionales hasta integrar
   // el sistema definitivo de roles.
-  const puedeOrganizar = usuario?.rol === "admin";
-
-  const rolActivo: "organizador" | "pelotero" = puedeOrganizar
-    ? "organizador"
-    : "pelotero";
+  const puedeOrganizar = permiso && rolActivo === "organizador";
 
   const [perfilPreparado, setPerfilPreparado] = useState<string | null>(null);
 

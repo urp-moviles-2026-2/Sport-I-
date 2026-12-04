@@ -498,14 +498,6 @@ export default function TorneoForm({
           onChange={setDesempate}
           opciones={[
             { valor: 'penales', texto: 'Penales' },
-            {
-              valor: 'tiempo_extra',
-              texto: 'Tiempo extra',
-            },
-            {
-              valor: 'gol_de_oro',
-              texto: 'Gol de oro',
-            },
           ]}
         />
 

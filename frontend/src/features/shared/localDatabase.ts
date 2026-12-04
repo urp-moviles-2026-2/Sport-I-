@@ -15,7 +15,10 @@ import {
   guardarDatos,
 } from './localStorage';
 
+import type { State } from "../competicion/engine";
+
 export interface LocalDatabase {
+  competicion?: Pick<State, "partidos" | "eventos" | "participaciones" | "elo" | "insignias">;
   usuarios: PerfilUsuario[];
   equipos: Equipo[];
   jugadores: Jugador[];

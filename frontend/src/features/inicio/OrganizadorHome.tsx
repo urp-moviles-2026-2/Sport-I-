@@ -82,7 +82,7 @@ export default function OrganizadorHome() {
 
           <PrimaryButton
             label="Gestionar torneos"
-            onPress={() => router.push('/torneos')}
+            onPress={() => router.push('/gestion-torneos')}
           />
         </View>
 
@@ -116,6 +116,7 @@ export default function OrganizadorHome() {
           se conecte el módulo de competiciones.
         </Text>
 
+        <PrimaryButton label="Llaves y partidos" onPress={() => router.push("/competicion")} />
         <Text style={styles.sectionTitle}>
           Accesos rápidos
         </Text>
@@ -132,7 +133,7 @@ export default function OrganizadorHome() {
           <PrimaryButton
             label="Ver torneos"
             variant="secondary"
-            onPress={() => router.push('/torneos')}
+            onPress={() => router.push('/gestion-torneos')}
           />
         </View>
 

@@ -576,6 +576,7 @@ export default function EquiposConfirmadosScreen() {
           />
         )}
 
+        <PrimaryButton label="Abrir competición" onPress={() => router.push({pathname:"/competicion", params:{tid:torneo.id}})} />
         <PrimaryButton
           label="Actualizar equipos"
           variant="secondary"

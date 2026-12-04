@@ -15,10 +15,10 @@ import {
 } from '../shared/localDatabase';
 
 export function useEquiposRepository() {
-  const { usuario, estado } = useSesion();
+  const { usuario, estado, perfil } = useSesion();
 
   const userId = usuario?.id ?? null;
-  const nombre = usuario?.nombre ?? '';
+  const nombre = perfil?.nombre ?? usuario?.nombre ?? '';
 
   const [perfilPreparado, setPerfilPreparado] =
     useState<string | null>(null);

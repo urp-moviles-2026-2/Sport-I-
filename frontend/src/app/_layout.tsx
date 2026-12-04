@@ -25,6 +25,31 @@ function RootNavigator() {
           }}
           />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="equipos/index" options={{ headerShown: true }} />
+        <Stack.Screen name="equipos/[id]" options={{ headerShown: true }} />
+        <Stack.Screen name="equipos/agregar-jugador" options={{ headerShown: true }} />
+        <Stack.Screen name="equipos/capitania" options={{ headerShown: true }} />
+        <Stack.Screen name="equipos/crear" options={{ headerShown: true }} />
+        <Stack.Screen name="equipos/editar" options={{ headerShown: true }} />
+        <Stack.Screen name="equipos/invitaciones" options={{ headerShown: true }} />
+        <Stack.Screen name="equipos/unirse" options={{ headerShown: true }} />
+        <Stack.Screen name="explorar-torneos/index" options={{ headerShown: true }} />
+        <Stack.Screen name="explorar-torneos/[id]" options={{ headerShown: true }} />
+        <Stack.Screen name="explorar-torneos/inscribir" options={{ headerShown: true }} />
+        <Stack.Screen name="gestion-torneos/index" options={{ headerShown: true }} />
+        <Stack.Screen name="gestion-torneos/confirmados" options={{ headerShown: true }} />
+        <Stack.Screen name="gestion-torneos/crear" options={{ headerShown: true }} />
+        <Stack.Screen name="gestion-torneos/editar" options={{ headerShown: true }} />
+        <Stack.Screen name="gestion-torneos/inscripciones" options={{ headerShown: true }} />
+        <Stack.Screen name="competicion/index" options={{ headerShown: true }} />
+        <Stack.Screen name="competicion/campeon" options={{ headerShown: true }} />
+        <Stack.Screen name="competicion/estadisticas" options={{ headerShown: true }} />
+        <Stack.Screen name="competicion/insignias" options={{ headerShown: true }} />
+        <Stack.Screen name="competicion/rankings" options={{ headerShown: true }} />
+        <Stack.Screen name="competicion/rendimiento" options={{ headerShown: true }} />
+        <Stack.Screen name="contacto" options={{ headerShown: true }} />
+        <Stack.Screen name="retos" options={{ headerShown: true }} />
+
         <Stack.Screen name="comunidad" options={{ headerShown: true, title: "Mis grupos" }} />
         <Stack.Screen name="chat" options={{ headerShown: false }} />
         <Stack.Screen name="crear" options={{ presentation: 'modal', headerShown: true, title: 'Crear pichanga' }} />

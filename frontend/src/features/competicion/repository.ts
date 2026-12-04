@@ -2,15 +2,16 @@ import type {CompeticionRepository,EstadisticasRepository} from '../../contracts
 import type {EventoPartido,EstadisticasPerfil} from '../../contracts/pelotaya';
 import {type State,seed,check,id,now,teams,roster,brackets,stats,currentElo,rewards} from './engine';
 export interface Storage {getItem(k:string):Promise<string|null>;setItem(k:string,v:string):Promise<void>}
+export type SharedRun = <T>(fn: (s: State) => T, write: boolean) => Promise<T>;
 export class LocalRepository implements CompeticionRepository,EstadisticasRepository {
  private queue:Promise<unknown>=Promise.resolve(); private key:string;
- constructor(private storage:Storage,private actor:string,private organizer:boolean){this.key='pelotaya.competicion.v1:'+actor}
- private run<T>(fn:(s:State)=>T,write=false):Promise<T>{const job=this.queue.then(async()=>{const raw=await this.storage.getItem(this.key);const s:State=raw?JSON.parse(raw):seed(this.actor);const result=fn(s);if(write||!raw)await this.storage.setItem(this.key,JSON.stringify(s));return result});this.queue=job.catch(()=>{});return job}
+ constructor(private storage:Storage,private actor:string,private organizer:boolean, private sharedRun?:SharedRun){this.key='pelotaya.competicion.v1:'+actor}
+ private run<T>(fn:(s:State)=>T,write=false):Promise<T>{if(this.sharedRun)return this.sharedRun(fn,write);const job=this.queue.then(async()=>{const raw=await this.storage.getItem(this.key);const s:State=raw?JSON.parse(raw):seed(this.actor);const result=fn(s);if(write||!raw)await this.storage.setItem(this.key,JSON.stringify(s));return result});this.queue=job.catch(()=>{});return job}
  private tournament(s:State,t:string){const x=s.torneos.find(x=>x.id===t);check(x,'Torneo inexistente');return x}
  private match(s:State,m:string){const x=s.partidos.find(x=>x.id===m);check(x,'Partido inexistente');return x}
  private owner(s:State,t:string){const x=this.tournament(s,t);check(this.organizer&&x.organizadorId===this.actor,'Solo organizador autorizado');return x}
  private edit(s:State,m:string){const x=this.match(s,m);const t=this.tournament(s,x.tournamentId);check((this.organizer&&t.organizadorId===this.actor)||x.arbitroId===this.actor,'Sin permiso');check(x.estado==='en_juego','Partido no está en juego');return x}
- listarTorneos(){return this.run(s=>s.torneos)}
+ listarTorneos(){return this.run(s=>s.torneos.filter(t=>t.estado!=='borrador' && t.estado!=='cancelado'))}
  obtenerEquipos(t:string){return this.run(s=>teams(s,t))}
  obtenerEventos(m:string){return this.run(s=>s.eventos.filter(e=>e.matchId===m))}
  obtenerParticipaciones(m:string){return this.run(s=>s.participaciones.filter(e=>e.matchId===m))}
