@@ -162,7 +162,9 @@ export default function CrearPichangaScreen() {
           keyboardType="decimal-pad"
           returnKeyType="send"
           inputRef={precioRef}
-          onSubmitEditing={handleSubmit(guardar)}
+          onSubmitEditing={() => {
+          void handleSubmit(guardar)();
+          }}
         />
 
         <PrimaryButton
