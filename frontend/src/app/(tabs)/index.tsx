@@ -120,7 +120,7 @@ export default function HomeScreen() {
               />
             </View>
 
-            <View style={s.panel}><Text style={s.eyebrow}>TORNEOS</Text><Text style={s.heading}>{usuario?.rol === 'admin' ? 'Organiza tus torneos' : 'Encuentra tu próximo torneo'}</Text><PrimaryButton label={usuario?.rol === 'admin' ? 'Gestionar torneos' : 'Explorar torneos'} onPress={() => router.push('/torneos')} /><PrimaryButton label="Mis estadísticas" variant="secondary" onPress={() => router.push('/stats')} /><PrimaryButton label="Asistente IA" variant="secondary" onPress={() => router.push('/chat')} /></View>
+            <View style={s.panel}><Text style={s.eyebrow}>TORNEOS</Text><Text style={s.heading}>{usuario?.rol === 'admin' ? 'Organiza tus torneos' : 'Encuentra tu próximo torneo'}</Text><PrimaryButton label={usuario?.rol === 'admin' ? 'Gestionar torneos' : 'Explorar torneos'} onPress={() => router.push('/torneos')} /><PrimaryButton label="Competición" variant="secondary" onPress={() => router.push('/competicion')} /><PrimaryButton label="Mis estadísticas" variant="secondary" onPress={() => router.push('/stats')} /><PrimaryButton label="Asistente IA" variant="secondary" onPress={() => router.push('/chat')} /></View>
             <Text style={s.title}>Mis pichangas</Text>
 
             <Text style={s.subtitle}>
