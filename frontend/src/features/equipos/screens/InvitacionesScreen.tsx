@@ -717,13 +717,12 @@ export default function InvitacionesScreen() {
 
         <View style={local.info}>
           <Text style={local.green}>
-            Almacenamiento persistente local
+            Invitaciones sincronizadas
           </Text>
 
           <Text style={s.subtitle}>
-            Las invitaciones se conservan en este dispositivo.
-            La sincronización entre celulares estará
-            disponible cuando se integre el backend.
+            Comparte el código con otro jugador registrado.
+            Supabase valida su vigencia y registra la incorporación.
           </Text>
         </View>
       </ScrollView>
@@ -829,9 +828,9 @@ const local = StyleSheet.create({
     color: '#A3E635',
     backgroundColor: '#101510',
     borderRadius: 12,
-    fontSize: 30,
+    fontSize: 16,
     fontWeight: '900',
-    letterSpacing: 4,
+    letterSpacing: 1,
     textAlign: 'center',
     paddingVertical: 18,
   },

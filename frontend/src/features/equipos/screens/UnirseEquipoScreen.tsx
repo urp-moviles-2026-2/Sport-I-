@@ -82,10 +82,10 @@ export default function UnirseEquipoScreen() {
   }
 
   async function buscarEquipo() {
-    const valor = codigo.trim().toUpperCase();
+    const valor = codigo.trim().toLowerCase();
 
-    if (!/^[A-F0-9]{8}$/.test(valor)) {
-      setError('Ingresa un código válido de 8 caracteres.');
+    if (!/^[a-f0-9]{32}$/.test(valor)) {
+      setError('Ingresa un código válido de 32 caracteres.');
       return;
     }
 
@@ -218,11 +218,11 @@ export default function UnirseEquipoScreen() {
                 );
                 setError(null);
               }}
-              placeholder="XXXXXXXX"
+              placeholder="Pega el código de invitación"
               placeholderTextColor="#94A398"
               autoCapitalize="characters"
               autoCorrect={false}
-              maxLength={8}
+              maxLength={32}
               editable={!ocupado}
               style={local.code}
             />
@@ -230,7 +230,7 @@ export default function UnirseEquipoScreen() {
             <PrimaryButton
               label={ocupado ? 'Buscando...' : 'Buscar equipo'}
               disabled={
-                ocupado || cargando || codigo.length !== 8
+                ocupado || cargando || codigo.length !== 32
               }
               onPress={() => void buscarEquipo()}
             />
@@ -263,7 +263,7 @@ export default function UnirseEquipoScreen() {
               </Text>
 
               <Text style={s.subtitle}>
-                {resultado.equipo.integrantes.length} jugadores
+                {resultado.equipo.integrantes.length ? `${resultado.equipo.integrantes.length} jugadores` : "Plantilla disponible al unirte"}
               </Text>
             </View>
 
@@ -424,8 +424,7 @@ export default function UnirseEquipoScreen() {
           </Text>
 
           <Text style={local.muted}>
-            Modo local: los códigos funcionan únicamente
-            en este dispositivo.
+            Los códigos se validan en Supabase. Inicia sesión para aceptar.
           </Text>
         </View>
       </ScrollView>
@@ -463,7 +462,7 @@ const local = StyleSheet.create({
     borderColor: '#A3E635',
     borderRadius: 14,
     padding: 18,
-    fontSize: 28,
+    fontSize: 16,
     fontWeight: '900',
     letterSpacing: 4,
     textAlign: 'center',

@@ -1,5 +1,7 @@
 
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { resumenOrganizador } from '@/features/torneos/remoteRepository';
 
 import {
   View,
@@ -22,11 +24,20 @@ export default function OrganizadorHome() {
   const router = useRouter();
   const { perfil, usuario } = useSesion();
 
+  const [resumen, setResumen] = useState<Awaited<ReturnType<typeof resumenOrganizador>> | null>(null);
+  const [error, setError] = useState('');
+  const userId = usuario?.id;
+  useFocusEffect(useCallback(() => {
+    let activo = true; setResumen(null); setError('');
+    if (!userId) return;
+    resumenOrganizador(userId).then(r => { if (activo) setResumen(r); }).catch(e => { if (activo) setError(e instanceof Error ? e.message : String(e)); });
+    return () => { activo = false; };
+  }, [userId]));
   const indicadores = [
-    { nombre: 'Torneos', valor: '—', icono: '🏆' },
-    { nombre: 'Inscripciones', valor: '—', icono: '📋' },
-    { nombre: 'Partidos', valor: '—', icono: '⚽' },
-    { nombre: 'Jugadores', valor: '—', icono: '👥' },
+    { nombre: 'Torneos', valor: resumen?.torneos ?? '—', icono: '🏆' },
+    { nombre: 'Inscripciones', valor: resumen?.inscripciones ?? '—', icono: '📋' },
+    { nombre: 'Partidos', valor: resumen?.partidos ?? '—', icono: '⚽' },
+    { nombre: 'Jugadores', valor: resumen?.jugadores ?? '—', icono: '👥' },
   ];
 
   return (
@@ -112,8 +123,7 @@ export default function OrganizadorHome() {
         </View>
 
         <Text style={styles.info}>
-          Los indicadores estarán disponibles cuando
-          se conecte el módulo de competiciones.
+          {error || "Indicadores de tus torneos registrados en Supabase."}
         </Text>
 
         <PrimaryButton label="Llaves y partidos" onPress={() => router.push("/competicion")} />

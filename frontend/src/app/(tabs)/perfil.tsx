@@ -1,6 +1,6 @@
 
-import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import {
   View,
@@ -22,6 +22,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '@/components/sport';
 import { useSesion } from '@/context/SesionContext';
 
+import { createRepository } from '@/features/competicion/remoteRepository';
+import { rank } from '@/features/competicion/engine';
+import { resumenOrganizador } from '@/features/torneos/remoteRepository';
+import type { EstadisticasPerfil, InsigniaUsuario } from '@/contracts/pelotaya';
 import { actualizarPerfil } from '@/services/usuarios';
 import { elegirYSubirAvatar, quitarAvatar } from '@/services/avatar';
 
@@ -49,6 +53,29 @@ export default function PerfilScreen() {
 
   const esOrganizador =
     rolActivo === 'organizador' && puedeOrganizar;
+
+  const [rendimiento, setRendimiento] = useState<EstadisticasPerfil | null>(null);
+  const [logros, setLogros] = useState<InsigniaUsuario[]>([]);
+  const [resumen, setResumen] = useState<Awaited<ReturnType<typeof resumenOrganizador>> | null>(null);
+  const [errorStats, setErrorStats] = useState('');
+  const userId = usuario?.id;
+  useFocusEffect(useCallback(() => {
+    let activo = true;
+    setRendimiento(null); setLogros([]); setResumen(null); setErrorStats('');
+    if (!userId) return;
+    const repo = createRepository(userId, esOrganizador);
+    const cargar = async () => {
+      if (esOrganizador) {
+        const datos = await resumenOrganizador(userId);
+        if (activo) setResumen(datos);
+      } else {
+        const [datos, insignias] = await Promise.all([repo.obtenerEstadisticasPerfil(userId), repo.obtenerInsignias(userId)]);
+        if (activo) { setRendimiento(datos); setLogros(insignias); }
+      }
+    };
+    cargar().catch(e => { if (activo) setErrorStats(e instanceof Error ? e.message : String(e)); });
+    return () => { activo = false; };
+  }, [userId, esOrganizador]));
 
   const nombreActual =
     perfil?.nombre ?? usuario?.nombre ?? 'Pelotero';
@@ -197,20 +224,9 @@ export default function PerfilScreen() {
     </TouchableOpacity>
   );
 
-  const indicadores = esOrganizador
-    ? [
-        'Torneos',
-        'Equipos',
-        'Partidos',
-      ]
-    : [
-        'Partidos',
-        'Goles',
-        'Asistencias',
-        'Victorias',
-        'Torneos',
-        'Títulos',
-      ];
+  const indicadores: [string, number | undefined][] = esOrganizador
+    ? [['Torneos',resumen?.torneos],['Equipos',resumen?.equipos],['Partidos',resumen?.partidos]]
+    : [['Partidos',rendimiento?.partidos],['Goles',rendimiento?.goles],['Asistencias',rendimiento?.asistencias],['Victorias',rendimiento?.victorias],['Torneos',rendimiento?.torneosParticipados],['Títulos',rendimiento?.titulos]];
 
   // ==========================================
   // INTERFAZ
@@ -331,11 +347,11 @@ export default function PerfilScreen() {
           {!esOrganizador && (
             <>
               <Text style={styles.elo}>
-                — ELO
+                {rendimiento ? Math.round(rendimiento.elo) : "—"} ELO
               </Text>
 
               <Text style={styles.subtitle}>
-                Clasificación competitiva
+                {rendimiento ? rank(rendimiento.elo) : "Clasificación competitiva"}
               </Text>
             </>
           )}
@@ -415,13 +431,13 @@ export default function PerfilScreen() {
         </Text>
 
         <View style={styles.statsGrid}>
-          {indicadores.map((item) => (
+          {indicadores.map(([item, valor]) => (
             <View
               key={item}
               style={styles.statCard}
             >
               <Text style={styles.statValue}>
-                —
+                {valor ?? "—"}
               </Text>
 
               <Text style={styles.statLabel}>
@@ -432,8 +448,7 @@ export default function PerfilScreen() {
         </View>
 
         <Text style={styles.info}>
-          Las estadísticas estarán disponibles
-          al integrar el módulo de competiciones.
+          {errorStats || "Datos oficiales de Supabase. Las jornadas privadas no afectan el ELO."}
         </Text>
 
         {/* INSIGNIAS DEL PELOTERO */}
@@ -445,41 +460,12 @@ export default function PerfilScreen() {
             </Text>
 
             <View style={styles.card}>
-              <View style={styles.badgesRow}>
-
-                {[
-                  'trophy-outline',
-                  'medal-outline',
-                  'star-outline',
-                  'flame-outline',
-                ].map((icono) => (
-                  <View
-                    key={icono}
-                    style={styles.badge}
-                  >
-                    <Ionicons
-                      name={
-                        icono as keyof
-                          typeof Ionicons.glyphMap
-                      }
-                      color="#707A70"
-                      size={30}
-                    />
-
-                    <Ionicons
-                      name="lock-closed-outline"
-                      color="#707A70"
-                      size={12}
-                    />
-                  </View>
-                ))}
-
-              </View>
-
-              <Text style={styles.info}>
-                Participa en torneos oficiales para
-                conseguir tus primeros logros.
-              </Text>
+              {logros.length ? logros.map(logro => (
+                <View key={logro.id} style={styles.menuItem}>
+                  <Ionicons name="medal-outline" color="#BEF829" size={25}/>
+                  <Text style={styles.menuText}>{logro.nombre}</Text>
+                </View>
+              )) : <Text style={styles.info}>Participa en torneos oficiales para conseguir tus primeros logros.</Text>}
             </View>
           </>
         )}
