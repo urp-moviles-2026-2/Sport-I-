@@ -1,5 +1,6 @@
-
+import { StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+
 import {
   TabList,
   Tabs,
@@ -28,9 +29,9 @@ export default function AppTabs() {
     rolActivo === 'organizador' && puedeOrganizar;
 
   return (
-    <Tabs style={ScreenStyles.tabs}>
+    <Tabs style={[ScreenStyles.tabs, local.tabs]}>
 
-      <TabSlot style={ScreenStyles.slot} />
+      <TabSlot style={[ScreenStyles.slot, local.slot]} />
 
       <TabList asChild>
         <BottomTabBar
@@ -47,7 +48,6 @@ export default function AppTabs() {
             }
           }}
         >
-
           <TabTrigger name="index" href="/" asChild>
             <BottomTabButton
               label={esOrganizador ? 'Panel' : 'Inicio'}
@@ -125,3 +125,19 @@ export default function AppTabs() {
     </Tabs>
   );
 }
+
+const local = StyleSheet.create({
+  tabs: {
+    flex: 1,
+    position: 'relative',
+    width: '100%',
+    overflow: 'visible',
+  },
+
+  slot: {
+    flex: 1,
+    minHeight: 0,
+    width: '100%',
+    zIndex: 0,
+  },
+});

@@ -18,7 +18,10 @@ import {
   type Href,
 } from 'expo-router';
 
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/sport';
 import { ScreenStyles as s } from '@/theme';
@@ -144,6 +147,7 @@ function TorneoCard({
 
 export default function TorneosDisponiblesScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const {
     repository,
@@ -155,6 +159,7 @@ export default function TorneosDisponiblesScreen() {
 
   const [torneos, setTorneos] = useState<Torneo[]>([]);
   const [busqueda, setBusqueda] = useState('');
+
   const [filtro, setFiltro] =
     useState<FiltroModalidad>('todos');
 
@@ -241,11 +246,20 @@ export default function TorneosDisponiblesScreen() {
   ];
 
   return (
-    <SafeAreaView style={s.page}>
+    <SafeAreaView style={[s.page, local.page]}>
       <ScrollView
-        style={s.scroll}
-        contentContainerStyle={[s.content, local.content]}
+        style={[s.scroll, local.scroll]}
+        contentContainerStyle={[
+          s.content,
+          local.content,
+          {
+            paddingBottom: 160 + insets.bottom,
+          },
+        ]}
+        showsVerticalScrollIndicator={true}
+        scrollEnabled={true}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         refreshControl={
           <RefreshControl
             refreshing={cargandoDatos && listo}
@@ -416,15 +430,26 @@ export default function TorneosDisponiblesScreen() {
 }
 
 const local = StyleSheet.create({
-  content: {
-    gap: 16,
-    paddingBottom: 40,
+  page: {
+    flex: 1,
   },
+
+  scroll: {
+    flex: 1,
+  },
+
+  content: {
+    flexGrow: 1,
+    gap: 16,
+    paddingBottom: 160,
+  },
+
   title: {
     color: '#FFFFFF',
     fontSize: 32,
     fontWeight: '900',
   },
+
   organizer: {
     backgroundColor: '#263D20',
     borderColor: '#638D36',
@@ -433,6 +458,7 @@ const local = StyleSheet.create({
     padding: 18,
     gap: 12,
   },
+
   input: {
     backgroundColor: '#19231B',
     borderWidth: 1,
@@ -442,10 +468,12 @@ const local = StyleSheet.create({
     fontSize: 15,
     padding: 16,
   },
+
   filters: {
     flexDirection: 'row',
     gap: 8,
   },
+
   filter: {
     flex: 1,
     paddingVertical: 12,
@@ -455,47 +483,58 @@ const local = StyleSheet.create({
     borderColor: '#304032',
     backgroundColor: '#19231B',
   },
+
   filterActive: {
     backgroundColor: '#A3E635',
     borderColor: '#A3E635',
   },
+
   filterText: {
     color: '#94A398',
     fontWeight: '700',
   },
+
   filterTextActive: {
     color: '#101510',
   },
+
   summary: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
+
   number: {
     color: '#A3E635',
     fontSize: 26,
     fontWeight: '900',
   },
+
   card: {
     backgroundColor: '#19231B',
     borderWidth: 1,
     borderColor: '#304032',
     borderRadius: 20,
     overflow: 'hidden',
+    flexShrink: 0,
   },
+
   banner: {
     height: 145,
     backgroundColor: '#263D20',
     alignItems: 'center',
     justifyContent: 'center',
   },
+
   image: {
     width: '100%',
     height: '100%',
   },
+
   trophy: {
     fontSize: 64,
   },
+
   modalityBadge: {
     position: 'absolute',
     top: 12,
@@ -505,47 +544,57 @@ const local = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
+
   cardContent: {
     padding: 18,
     gap: 12,
   },
+
   green: {
     color: '#A3E635',
     fontWeight: '800',
     fontSize: 12,
   },
+
   cardTitle: {
     color: '#FFFFFF',
     fontSize: 21,
     fontWeight: '800',
   },
+
   separator: {
     height: 1,
     backgroundColor: '#304032',
   },
+
   info: {
     color: '#D5DFD7',
     fontSize: 14,
   },
+
   priceRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 12,
   },
+
   prize: {
     flex: 1,
     alignItems: 'flex-end',
   },
+
   price: {
     color: '#A3E635',
     fontSize: 25,
     fontWeight: '900',
   },
+
   muted: {
     color: '#94A398',
     fontSize: 12,
   },
+
   empty: {
     backgroundColor: '#19231B',
     borderRadius: 18,
@@ -555,20 +604,24 @@ const local = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
   },
+
   emptyIcon: {
     fontSize: 50,
   },
+
   emptyText: {
     color: '#94A398',
     textAlign: 'center',
     lineHeight: 21,
   },
+
   errorBox: {
     backgroundColor: '#301D1D',
     borderRadius: 14,
     padding: 16,
     gap: 12,
   },
+
   error: {
     color: '#F87171',
   },
