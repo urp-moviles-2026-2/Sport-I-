@@ -19,6 +19,7 @@ export default function TorneosLayout() {
         name="index"
         options={{
           title: 'Torneos',
+          headerShown: false,
         }}
       />
 

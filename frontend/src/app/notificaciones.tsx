@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { rows } from '@/features/shared/remote';
+import type { Partido } from '@/contracts/pelotaya';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/sport';
 import { useSesion } from '@/context/SesionContext';
@@ -12,6 +14,7 @@ export default function NotificacionesScreen() {
   return usuario ? <Bandeja key={usuario.id} userId={usuario.id} /> : null;
 }
 function Bandeja({ userId }: { userId: string }) {
+  const router = useRouter();
   const [avisos, setAvisos] = useState<AvisoRemoto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
@@ -34,6 +37,16 @@ function Bandeja({ userId }: { userId: string }) {
     } catch { setError('No se pudo actualizar la lectura.'); }
     finally { lock.current = false; setOcupado(false); }
   };
+  const abrirPartido = async (a: AvisoRemoto) => {
+    if (!a.referencia_id || lock.current) return;
+    lock.current = true; setOcupado(true); setError('');
+    try {
+      const [m] = await rows<Partido>('official_matches', {id:a.referencia_id,arbitro_id:userId});
+      if (!m) throw new Error('Este partido ya no está asignado a tu cuenta.');
+      router.push({pathname:'/competicion',params:{tid:m.tournamentId,mid:m.id,section:'partidos'}} as Href);
+    } catch(e) { setError(e instanceof Error?e.message:String(e)); }
+    finally { lock.current=false; setOcupado(false); }
+  };
   return <SafeAreaView style={c.page} edges={['left','right','bottom']}>
     <ScrollView contentContainerStyle={c.content}>
       <Text style={c.title}>Notificaciones</Text>
@@ -47,6 +60,7 @@ function Bandeja({ userId }: { userId: string }) {
         <Text style={c.heading}>{a.leida ? '' : '● '}{a.titulo}</Text>
         <Text style={c.text}>{a.mensaje}</Text>
         <Text style={c.muted}>{new Date(a.creado_en).toLocaleString()}</Text>
+        {a.tipo==='partido_programado' && a.referencia_id && <PrimaryButton label="Abrir partido asignado" disabled={ocupado || cargando} onPress={()=>void abrirPartido(a)}/>}
         {!a.leida && <PrimaryButton label="Marcar como leída" variant="secondary" disabled={ocupado || cargando} onPress={() => void marcar(a.id)} />}
       </Tarjeta>)}
     </ScrollView>

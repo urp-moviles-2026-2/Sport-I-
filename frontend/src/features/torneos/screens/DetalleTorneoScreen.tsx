@@ -60,6 +60,7 @@ export default function DetalleTorneoScreen() {
     listo,
     cargando,
     puedeOrganizar,
+    rolActivo,
     error: errorSesion,
   } = useTorneosRepository();
 
@@ -73,6 +74,7 @@ export default function DetalleTorneoScreen() {
   const [ocupado, setOcupado] = useState(true);
   const [errorImagen, setErrorImagen] = useState(false);
   const [intento, setIntento] = useState(0);
+  const [verTodas,setVerTodas]=useState(false);
 
   const [error, setError] =
     useState<string | null>(null);
@@ -212,12 +214,6 @@ export default function DetalleTorneoScreen() {
         style={s.scroll}
         contentContainerStyle={[s.content, local.content]}
       >
-        <PrimaryButton
-          label="‹ Volver"
-          variant="secondary"
-          onPress={volver}
-        />
-
         <View style={local.banner}>
           {torneo.imagenUrl && !errorImagen ? (
             <Image
@@ -226,7 +222,7 @@ export default function DetalleTorneoScreen() {
               onError={() => setErrorImagen(true)}
             />
           ) : (
-            <Text style={local.trophy}>🏆</Text>
+            <Image source={require('@/assets/images/pelotaya/player.png')} style={local.image} resizeMode="cover"/>
           )}
         </View>
 
@@ -367,7 +363,7 @@ export default function DetalleTorneoScreen() {
           </Text>
         </View>
 
-        {abiertas && cupos > 0 && (
+        {rolActivo === 'pelotero' && abiertas && cupos > 0 && (
           <PrimaryButton
             label="Inscribir mi equipo"
             onPress={() =>
@@ -397,7 +393,7 @@ export default function DetalleTorneoScreen() {
             label="Administrar torneo"
             variant="secondary"
             onPress={() =>
-              router.push('/gestion-torneos' as Href)
+              router.push({pathname:'/competicion',params:{tid:torneo.id}})
             }
           />
         )}
@@ -416,7 +412,7 @@ export default function DetalleTorneoScreen() {
           </View>
         )}
 
-        {inscripciones.map((item) => (
+        {inscripciones.slice(0,verTodas?undefined:4).map((item) => (
           <View key={item.id} style={local.card}>
             <Text style={local.teamName}>
               {item.nombreEquipo}
@@ -446,6 +442,7 @@ export default function DetalleTorneoScreen() {
           </View>
         ))}
 
+        {inscripciones.length>4&&<PrimaryButton variant="secondary" label={verTodas?"Ver menos":"Ver todas las inscripciones"} onPress={()=>setVerTodas(v=>!v)}/>}
         <PrimaryButton
           label="Actualizar información"
           variant="secondary"

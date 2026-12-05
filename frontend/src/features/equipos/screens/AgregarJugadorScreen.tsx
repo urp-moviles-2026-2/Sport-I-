@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -73,17 +72,7 @@ export default function AgregarJugadorScreen() {
         numero
       );
 
-      Alert.alert(
-        'Jugador agregado',
-        'El jugador ya forma parte del equipo.',
-        [
-          {
-            text: 'Continuar',
-            onPress: () => router.back(),
-          },
-        ],
-        { cancelable: false }
-      );
+      router.back();
     } catch (e: unknown) {
       setError(
         e instanceof Error

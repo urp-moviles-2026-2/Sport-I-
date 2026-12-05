@@ -25,12 +25,12 @@ import { useSesion } from '../context/SesionContext';
 const BIENVENIDA = {
   id: 'bienvenida',
   rol: 'asistente',
-  texto: '¡Hola! Soy el asistente IA de PelotaYa. Puedo ayudarte a organizar tus pichangas y torneos y a conocer las funciones de la app. ¿En qué te ayudo?',
+  texto: '¡Hola! Soy el asistente IA de PelotaYa. Puedo ayudarte a gestionar tus equipos, grupos y torneos y a conocer las funciones de la app. ¿En qué te ayudo?',
 };
 
 const SUGERENCIAS = [
   '¿Qué puedo hacer en esta app?',
-  '¿Cómo creo una pichanga?',
+  '¿Cómo creo un equipo?',
   '¿Cómo creo un grupo privado?',
   '¿Cómo funciona el triangular?',
   '¿Cómo solicito ser organizador?',
@@ -262,7 +262,7 @@ function ChatPorRol({ rolActivo }) {
                     PREGUNTAS SUGERIDAS
                   </Text>
 
-                  {(rolActivo === 'organizador' ? ['¿Qué puedo hacer como organizador?', '¿Cómo cambio de rol?', '¿Qué funciones están pendientes?'] : SUGERENCIAS).map(p => (
+                  {(rolActivo === 'organizador' ? ['¿Qué puedo hacer como organizador?', '¿Cómo cambio de rol?', '¿Cómo genero las llaves de un torneo?'] : SUGERENCIAS).map(p => (
                     <PrimaryButton
                       key={p}
                       label={p}

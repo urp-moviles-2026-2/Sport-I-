@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -79,25 +78,14 @@ export default function CrearEquipoScreen() {
     setError(null);
 
     try {
-      await repository.crearEquipo({
+      const creado = await repository.crearEquipo({
         nombre: nombreLimpio,
         modalidad,
         escudoUrl: null,
         capitanId: userId,
       });
 
-      Alert.alert(
-        '¡Equipo creado!',
-        'Ya eres capitán de tu nuevo equipo.',
-        [
-          {
-            text: 'Continuar',
-            onPress: () =>
-              router.replace('/equipos' as Href),
-          },
-        ],
-        { cancelable: false }
-      );
+      router.replace({pathname:'/equipos/[id]',params:{id:creado.id}});
     } catch (e: unknown) {
       setError(
         e instanceof Error

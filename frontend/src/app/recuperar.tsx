@@ -1,0 +1,5 @@
+import {useState} from 'react';
+import {Text,TextInput,View} from 'react-native';
+import {PrimaryButton} from '@/components/sport';
+import {AccessLayout,a} from '@/components/sport/AccessLayout';
+export default function Recuperar(){const [correo,setCorreo]=useState('');const [mensaje,setMensaje]=useState('');return <AccessLayout title="Recuperar contraseña" subtitle="Ingresa tu correo para recuperar el acceso a PelotaYa."><Text style={a.muted}>Correo electrónico</Text><TextInput style={a.input} value={correo} onChangeText={v=>{setCorreo(v);setMensaje('')}} autoCapitalize="none" keyboardType="email-address" placeholder="correo@ejemplo.com" placeholderTextColor="#A7B1A9"/><PrimaryButton label="Vista previa de recuperación" onPress={()=>setMensaje(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())?'Demostración: aquí se enviaría el enlace. No se ha enviado ningún correo.':'Ingresa un correo válido.')}/><View><Text style={a.notice}>Modo demostración · El envío y restablecimiento por enlace requieren configurar el retorno seguro a la app.</Text>{!!mensaje&&<Text accessibilityRole="alert" style={a.muted}>{mensaje}</Text>}</View></AccessLayout>}

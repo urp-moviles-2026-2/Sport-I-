@@ -9,7 +9,7 @@ const MODELO =
 const LIMITE_HISTORIAL = 10;
 
 export const PROMPT_DE_SISTEMA = `
-Eres el asistente de PelotaYa, una aplicación móvil para organizar pichangas y torneos de fútbol.
+Eres el asistente de PelotaYa, una aplicación móvil para gestionar equipos, comunidad y torneos de fútbol amateur.
 Responde en español, de forma amable y breve: hasta cuatro frases o una lista; al enumerar el catálogo incluye todos los elementos. No uses Markdown.
 
 FUNCIONALIDADES REALES (única fuente autorizada):
@@ -38,7 +38,7 @@ function obtenerModelo(rol = 'pelotero') {
 
     modelos.set(modo, getGenerativeModel(ai, {
       model: MODELO,
-      systemInstruction: PROMPT_DE_SISTEMA + `\nRol activo: ${modo}. Explica las funciones accesibles según ese rol. No supongas que los módulos pendientes están disponibles.`,
+      systemInstruction: PROMPT_DE_SISTEMA + `\nRol activo: ${modo}. Explica las funciones accesibles según ese rol. La antigua creación de pichangas y Retos no forma parte de la navegación final.`,
       generationConfig: {
         temperature: 0.3,
         maxOutputTokens: 1800,

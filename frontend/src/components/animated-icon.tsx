@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import { useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -33,7 +33,7 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  const image = <View style={{alignItems:'center',gap:14}}><Image style={{width:112,height:112,borderRadius:24}} source={require('@/assets/images/pelotaya/logo.png')} contentFit="contain"/><Text style={{color:'#FFFFFF',fontWeight:'900',fontSize:28}}>PelotaYa</Text><Text style={{color:'#A7B1A9'}}>Fútbol amateur, nivel profesional.</Text><ActivityIndicator color="#BEF829"/></View>;
 
   return animate ? (
     <Animated.View
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#208AEF',
+    backgroundColor: '#0D1115',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,

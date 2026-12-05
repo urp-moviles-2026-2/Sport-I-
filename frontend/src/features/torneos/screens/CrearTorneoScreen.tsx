@@ -1,6 +1,5 @@
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   Text,
   View,
@@ -51,22 +50,31 @@ export default function CrearTorneoScreen() {
       );
     }
 
-    await repository.crearTorneo({
+    const creado = await repository.crearTorneo({
       ...datos,
       organizadorId: userId,
     });
 
-    Alert.alert(
-      'Torneo creado',
-      'Tu torneo se guardó como borrador. Podrás editarlo o publicarlo desde Mis torneos.',
-      [
-        {
-          text: 'Continuar',
-          onPress: volver,
-        },
-      ],
-      { cancelable: false }
-    );
+    let publicado = false;
+    let aviso = '';
+    try {
+      await repository.publicarTorneo(creado.id);
+      publicado = true;
+    } catch (e: unknown) {
+      aviso = e instanceof Error ? e.message : 'No se pudo confirmar la publicación.';
+    }
+
+    // El torneo ya existe: volver al listado incluso si falla la publicación.
+    // Así se evita crear otro borrador al volver a pulsar el botón.
+    router.replace({
+      pathname: '/gestion-torneos',
+      params: {
+        creadoId: creado.id,
+        creadoNombre: creado.nombre,
+        publicado: publicado ? 'si' : 'no',
+        aviso,
+      },
+    });
   }
 
   if (cargando) {
@@ -126,7 +134,7 @@ export default function CrearTorneoScreen() {
         </Text>
 
         <TorneoForm
-          textoBoton="Guardar como borrador"
+          textoBoton="Crear y publicar torneo"
           onGuardar={guardar}
           onCancelar={volver}
         />

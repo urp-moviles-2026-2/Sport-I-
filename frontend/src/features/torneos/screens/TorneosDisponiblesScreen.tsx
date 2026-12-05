@@ -32,6 +32,8 @@ import type {
 } from '@/contracts/pelotaya';
 
 import { useTorneosRepository } from '../repository';
+import { ordenarPorDistrito, mismoDistrito } from '@/features/descubrimiento/distritos';
+import { useSesion } from '@/context/SesionContext';
 
 type FiltroModalidad = 'todos' | Modalidad;
 
@@ -66,7 +68,7 @@ function TorneoCard({
             onError={() => setErrorImagen(true)}
           />
         ) : (
-          <Text style={local.trophy}>🏆</Text>
+          <Image source={require('@/assets/images/pelotaya/player.png')} style={local.image} resizeMode="cover"/>
         )}
 
         <View style={local.modalityBadge}>
@@ -78,7 +80,7 @@ function TorneoCard({
 
       <View style={local.cardContent}>
         <Text style={local.green}>
-          ● INSCRIPCIONES ABIERTAS
+          {torneo.estado==='inscripciones_abiertas' && new Date(torneo.cierreInscripciones).getTime()>Date.now() ? '● INSCRIPCIONES ABIERTAS' : torneo.estado==='inscripciones_abiertas' ? 'PLAZO VENCIDO' : torneo.estado.replace(/_/g,' ').toUpperCase()}
         </Text>
 
         <Text style={local.cardTitle}>
@@ -148,6 +150,9 @@ function TorneoCard({
 export default function TorneosDisponiblesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const {usuario}=useSesion();
+  const distrito=usuario?.distrito??'';
+  const [soloZona,setSoloZona]=useState(false);
 
   const {
     repository,
@@ -211,7 +216,7 @@ export default function TorneosDisponiblesScreen() {
   const resultados = useMemo(() => {
     const consulta = normalizar(busqueda);
 
-    return torneos.filter((torneo) => {
+    return ordenarPorDistrito(torneos,distrito).filter((torneo) => {
       const coincideModalidad =
         filtro === 'todos' ||
         torneo.modalidad === filtro;
@@ -220,20 +225,12 @@ export default function TorneosDisponiblesScreen() {
         `${torneo.nombre} ${torneo.distrito} ${torneo.direccion}`
       ).includes(consulta);
 
-      return coincideModalidad && coincideBusqueda;
+      return coincideModalidad && coincideBusqueda && (!soloZona || mismoDistrito(torneo.distrito,distrito));
     });
-  }, [torneos, busqueda, filtro]);
+  }, [torneos, busqueda, filtro, distrito, soloZona]);
 
   function actualizar() {
     setIntento((valor) => valor + 1);
-  }
-
-  function volver() {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/' as Href);
-    }
   }
 
   const filtros: {
@@ -253,7 +250,7 @@ export default function TorneosDisponiblesScreen() {
           s.content,
           local.content,
           {
-            paddingBottom: 160 + insets.bottom,
+            paddingBottom: 32 + insets.bottom,
           },
         ]}
         showsVerticalScrollIndicator={true}
@@ -269,11 +266,7 @@ export default function TorneosDisponiblesScreen() {
           />
         }
       >
-        <PrimaryButton
-          label="‹ Volver"
-          variant="secondary"
-          onPress={volver}
-        />
+
 
         <Text style={s.eyebrow}>
           PELOTAYA · COMPETICIONES
@@ -317,6 +310,7 @@ export default function TorneosDisponiblesScreen() {
           autoCorrect={false}
         />
 
+        {distrito ? <PrimaryButton label={soloZona?`Solo ${distrito} · ver todos`:`Filtrar mi distrito: ${distrito}`} variant="secondary" onPress={()=>setSoloZona(v=>!v)}/> : <PrimaryButton label="Elegir zona de juego" variant="secondary" onPress={()=>router.push('/zona')}/>}
         <View style={local.filters}>
           {filtros.map((item) => (
             <Pressable

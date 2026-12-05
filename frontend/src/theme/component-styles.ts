@@ -217,10 +217,10 @@ export const BottomTabBarStyles = StyleSheet.create({
 });
 
 export const BottomTabButtonStyles = StyleSheet.create({
-  button: { flex: 1, minHeight: z.touchTarget, marginTop: z.fab + sp.xs, paddingVertical: sp.sm, alignItems: 'center', justifyContent: 'center', gap: sp.xxs },
+  button: { flex: 1, minHeight: z.touchTarget, marginTop: 0, paddingVertical: sp.sm, alignItems: 'center', justifyContent: 'center', gap: sp.xxs },
   symbol: { color: c.muted, fontSize: t.size.icon },
   symbolActive: { color: c.primary },
-  label: { color: c.muted, fontSize: t.size.small, fontWeight: t.weight.semibold },
+  label: { color: c.muted, fontSize: 10, fontWeight: t.weight.semibold, textAlign: 'center' },
   labelActive: { color: c.primary, fontWeight: t.weight.heavy },
   pressed: { opacity: SportPressed.opacity },
 });

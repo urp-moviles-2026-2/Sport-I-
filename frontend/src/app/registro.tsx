@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
-import { ScrollView, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, TextInput } from 'react-native';
+import { AccessLayout,a } from '@/components/sport/AccessLayout';
 import { Link } from 'expo-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -14,11 +14,12 @@ import {
   type RegistroFormData,
 } from '@/schemas/registroSchema';
 import { registrar, mensajeDeAuth } from '@/services/auth';
-import { ScreenStyles as s } from '@/theme';
+
 
 export default function RegistroScreen() {
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
+  const [distrito,setDistrito]=useState('');
 
   const {
     control,
@@ -45,6 +46,7 @@ export default function RegistroScreen() {
         nombre: datos.nombre,
         correo: datos.correo,
         clave: datos.clave,
+        distrito,
       });
 
       if (resultado.requiereConfirmacion) {
@@ -58,19 +60,7 @@ export default function RegistroScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={s.page}>
-      <ScrollView
-        contentContainerStyle={s.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text accessibilityRole="header" style={s.title}>
-          Crea tu cuenta
-        </Text>
-
-        <Text style={s.subtitle}>
-          Regístrate para comenzar a usar PelotaYa.
-        </Text>
-
+    <AccessLayout title="Crear cuenta" subtitle="Comienza como pelotero y arma tu historial deportivo." footer={<Link href="/login" style={a.link}>¿Ya tienes cuenta? Inicia sesión</Link>}>
         <FormField<RegistroFormValues>
           control={control}
           name="nombre"
@@ -107,6 +97,8 @@ export default function RegistroScreen() {
           autoCapitalize="none"
         />
 
+        <Text style={a.muted}>Distrito donde juegas (opcional)</Text>
+        <TextInput value={distrito} onChangeText={setDistrito} style={a.input} placeholder="Ej. Santiago de Surco" placeholderTextColor="#A7B1A9" maxLength={80}/>
         {error ? (
           <Text accessibilityRole="alert" style={{ color: '#D32F2F' }}>
             {error}
@@ -125,10 +117,6 @@ export default function RegistroScreen() {
           disabled={isSubmitting}
         />
 
-        <Link href="/login" style={{ textAlign: 'center', marginTop: 16 }}>
-          ¿Ya tienes cuenta? Inicia sesión
-        </Link>
-      </ScrollView>
-    </SafeAreaView>
+    </AccessLayout>
   );
 }

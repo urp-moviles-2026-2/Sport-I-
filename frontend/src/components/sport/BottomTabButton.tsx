@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons from '@/components/PelotaIcon';
 import type { ComponentProps } from 'react';
 import { Pressable, Text } from 'react-native';
 import type { TabTriggerSlotProps } from 'expo-router/ui';

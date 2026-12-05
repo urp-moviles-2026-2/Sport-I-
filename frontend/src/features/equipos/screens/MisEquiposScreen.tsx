@@ -522,7 +522,7 @@ export default function MisEquiposScreen() {
 
   if (cargando) {
     return (
-      <SafeAreaView style={s.page}>
+      <SafeAreaView style={s.page} edges={['left', 'right', 'bottom']}>
         <View style={local.center}>
           <ActivityIndicator
             size="large"
@@ -543,7 +543,7 @@ export default function MisEquiposScreen() {
 
   if (!listo || !userId) {
     return (
-      <SafeAreaView style={s.page}>
+      <SafeAreaView style={s.page} edges={['left', 'right', 'bottom']}>
         <View style={[s.content, local.sessionError]}>
           <Text style={s.eyebrow}>
             PELOTAYA · EQUIPOS
@@ -579,7 +579,7 @@ export default function MisEquiposScreen() {
   // ========================================
 
   return (
-    <SafeAreaView style={s.page}>
+    <SafeAreaView style={s.page} edges={['left', 'right', 'bottom']}>
       <FlatList
         style={s.scroll}
         contentContainerStyle={[
@@ -844,6 +844,7 @@ export default function MisEquiposScreen() {
 
 const local = StyleSheet.create({
   listContent: {
+    paddingTop: 12,
     paddingBottom: 40,
   },
 

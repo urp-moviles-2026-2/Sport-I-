@@ -32,7 +32,7 @@ function RootNavigator() {
           flex: 1,
           justifyContent: 'center',
           alignItems: 'center',
-          backgroundColor: '#101411',
+          backgroundColor: '#0D1115',
         }}
       >
         <ActivityIndicator
@@ -49,7 +49,7 @@ function RootNavigator() {
         headerShown: false,
         headerTransparent: false,
         headerStyle: {
-          backgroundColor: '#101411',
+          backgroundColor: '#0D1115',
         },
         headerTintColor: '#B9EF42',
         headerTitleStyle: {
@@ -59,7 +59,7 @@ function RootNavigator() {
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: {
-          backgroundColor: '#101411',
+          backgroundColor: '#0D1115',
         },
       }}
     >
@@ -146,6 +146,10 @@ function RootNavigator() {
             headerShown: true,
           }}
         />
+
+        <Stack.Screen name="zona" options={{title:"Zona de juego",headerShown:true}} />
+        <Stack.Screen name="cercanos" options={{title:"Cerca de ti",headerShown:true}} />
+        <Stack.Screen name="mis-inscripciones" options={{title:'Mis inscripciones',headerShown:true}} />
 
         {/* EXPLORAR TORNEOS */}
 
@@ -360,7 +364,9 @@ function RootNavigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={!estaLogueado}>
+        <Stack.Screen name="bienvenida" />
         <Stack.Screen name="login" />
+        <Stack.Screen name="recuperar" />
         <Stack.Screen name="registro" />
       </Stack.Protected>
 

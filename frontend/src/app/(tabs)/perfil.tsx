@@ -17,15 +17,17 @@ import {
 import { SafeAreaView } from
   'react-native-safe-area-context';
 
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@/components/PelotaIcon';
 
 import { PrimaryButton } from '@/components/sport';
 import { useSesion } from '@/context/SesionContext';
 
 import { createRepository } from '@/features/competicion/remoteRepository';
-import { rank } from '@/features/competicion/engine';
+import { nivelTexto,division } from '@/features/competicion/niveles';
+import { crearEquiposRemoto } from '@/features/equipos/remoteRepository';
+import { Preview } from '@/features/competicion/PanelUI';
 import { resumenOrganizador } from '@/features/torneos/remoteRepository';
-import type { EstadisticasPerfil, InsigniaUsuario } from '@/contracts/pelotaya';
+import type { EstadisticasPerfil, InsigniaUsuario, EquipoDetalle } from '@/contracts/pelotaya';
 import { actualizarPerfil } from '@/services/usuarios';
 import { elegirYSubirAvatar, quitarAvatar } from '@/services/avatar';
 
@@ -58,11 +60,16 @@ export default function PerfilScreen() {
   const [logros, setLogros] = useState<InsigniaUsuario[]>([]);
   const [resumen, setResumen] = useState<Awaited<ReturnType<typeof resumenOrganizador>> | null>(null);
   const [errorStats, setErrorStats] = useState('');
+  const [equipos,setEquipos]=useState<EquipoDetalle[]>([]);
+  const [errorEquipos,setErrorEquipos]=useState('');
+  const [confirmarSalida,setConfirmarSalida]=useState(false);
   const userId = usuario?.id;
   useFocusEffect(useCallback(() => {
     let activo = true;
     setRendimiento(null); setLogros([]); setResumen(null); setErrorStats('');
     if (!userId) return;
+    setEquipos([]);setErrorEquipos('');
+    if (!esOrganizador) crearEquiposRemoto(userId).listarMisEquipos(userId).then(v=>{if(activo)setEquipos(v)}).catch(e=>{if(activo)setErrorEquipos(e instanceof Error?e.message:String(e))});
     const repo = createRepository(userId, esOrganizador);
     const cargar = async () => {
       if (esOrganizador) {
@@ -170,25 +177,7 @@ export default function PerfilScreen() {
   // CERRAR SESION
   // ==========================================
 
-  const confirmarCerrarSesion = () => {
-    Alert.alert(
-      'Cerrar sesión',
-      '¿Deseas salir de tu cuenta?',
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Cerrar sesión',
-          style: 'destructive',
-          onPress: () => {
-            void cerrarSesion();
-          },
-        },
-      ]
-    );
-  };
+  const confirmarCerrarSesion = () => setConfirmarSalida(true);
 
   // ==========================================
   // COMPONENTES INTERNOS
@@ -347,11 +336,11 @@ export default function PerfilScreen() {
           {!esOrganizador && (
             <>
               <Text style={styles.elo}>
-                {rendimiento ? Math.round(rendimiento.elo) : "—"} ELO
+                {rendimiento ? nivelTexto(rendimiento.elo) : "—"} / 10
               </Text>
 
               <Text style={styles.subtitle}>
-                {rendimiento ? rank(rendimiento.elo) : "Clasificación competitiva"}
+                {rendimiento ? `ELO oficial · ${division(rendimiento.elo)}` : "ELO oficial · torneos"}
               </Text>
             </>
           )}
@@ -422,6 +411,14 @@ export default function PerfilScreen() {
           </View>
         )}
 
+        {!esOrganizador&&<View style={styles.card}>
+          <Text style={styles.sectionTitle}>Mis equipos ({equipos.length})</Text>
+          {!!errorEquipos&&<Text style={styles.error}>{errorEquipos}</Text>}
+          <Preview items={equipos.map(e=><TouchableOpacity key={e.id} style={styles.menuItem} onPress={()=>router.push({pathname:'/equipos/[id]',params:{id:e.id}})}><Ionicons name="shield-outline" color="#BEF829" size={24}/><View style={{flex:1}}><Text style={styles.menuText}>{e.nombre}</Text><Text style={styles.info}>{e.capitanId===userId?'Capitán':'Integrante'} · Fútbol {e.modalidad} · {e.integrantes.length} jugadores</Text></View><Ionicons name="chevron-forward" size={18} color="#89928B"/></TouchableOpacity>)} empty="Todavía no perteneces a un equipo."/>
+          <PrimaryButton label="Gestionar mis equipos" variant="secondary" onPress={()=>router.push('/equipos')}/>
+          <PrimaryButton label="Mis inscripciones" variant="secondary" onPress={()=>router.push('/mis-inscripciones')}/>
+        </View>}
+        {!esOrganizador&&<View style={styles.card}><Text style={styles.sectionTitle}>ELO de amigos</Text><Text style={styles.info}>Clasificación independiente, calculada por grupo a partir de sus encuentros finalizados.</Text><PrimaryButton label="Consultar clasificación privada" variant="secondary" onPress={()=>router.push('/actividad')}/></View>}
         {/* ESTADISTICAS */}
 
         <Text style={styles.sectionTitle}>
@@ -431,7 +428,7 @@ export default function PerfilScreen() {
         </Text>
 
         <View style={styles.statsGrid}>
-          {indicadores.map(([item, valor]) => (
+          {indicadores.slice(0,4).map(([item, valor]) => (
             <View
               key={item}
               style={styles.statCard}
@@ -447,6 +444,7 @@ export default function PerfilScreen() {
           ))}
         </View>
 
+        {!esOrganizador&&<PrimaryButton label="Ver todo mi rendimiento" variant="secondary" onPress={()=>router.push('/competicion/rendimiento')}/>}
         <Text style={styles.info}>
           {errorStats || "Datos oficiales de Supabase. Las jornadas privadas no afectan el ELO."}
         </Text>
@@ -460,12 +458,13 @@ export default function PerfilScreen() {
             </Text>
 
             <View style={styles.card}>
-              {logros.length ? logros.map(logro => (
+              {logros.length ? logros.slice(0,4).map(logro => (
                 <View key={logro.id} style={styles.menuItem}>
                   <Ionicons name="medal-outline" color="#BEF829" size={25}/>
                   <Text style={styles.menuText}>{logro.nombre}</Text>
                 </View>
               )) : <Text style={styles.info}>Participa en torneos oficiales para conseguir tus primeros logros.</Text>}
+              {logros.length>4&&<PrimaryButton label="Ver todas las insignias" variant="secondary" onPress={()=>router.push('/competicion/insignias')}/>}
             </View>
           </>
         )}
@@ -478,38 +477,8 @@ export default function PerfilScreen() {
 
         <View style={styles.menuCard}>
 
-          {!esOrganizador && opcion("shield-outline", "Mis equipos", () => router.push("/equipos"))}
-          {opcion("medal-outline", "Mis insignias", () => router.push("/competicion/insignias"))}
-          {opcion("stats-chart-outline", "Rendimiento competitivo", () => router.push("/competicion/rendimiento"))}
-          {!esOrganizador && opcion("people-outline", "Mis grupos y triangulares", () => router.push({ pathname: "/comunidad" }))}
-
-          {opcion(
-            'trophy-outline',
-            esOrganizador
-              ? 'Gestionar torneos'
-              : 'Explorar torneos',
-            () => router.push('/torneos')
-          )}
-
-          {opcion(
-            'stats-chart-outline',
-            esOrganizador
-              ? 'Reportes'
-              : 'Mis estadísticas',
-            () => router.push('/stats')
-          )}
-
-          {opcion(
-            'notifications-outline',
-            'Notificaciones',
-            () => router.push('/notificaciones')
-          )}
-
-          {opcion(
-            'sparkles-outline',
-            'Asistente IA',
-            () => router.push('/chat')
-          )}
+          {opcion('location-outline', usuario?.distrito ? `Zona: ${usuario.distrito}` : 'Elegir zona de juego', () => router.push('/zona'))}
+          {opcion('notifications-outline','Notificaciones',() => router.push('/notificaciones'))}
 
           {opcion(
             'calendar-outline',
@@ -582,21 +551,8 @@ export default function PerfilScreen() {
 
         </View>
 
-        {/* LABORATORIOS ANTERIORES */}
-
-        <Text style={styles.sectionTitle}>
-          Información adicional
-        </Text>
-
-        <View style={styles.menuCard}>
-          {opcion(
-            'apps-outline',
-            'Catálogo de componentes',
-            () => router.push('/catalogo')
-          )}
-        </View>
-
         {/* CERRAR SESION */}
+        {confirmarSalida&&<View style={styles.card}><Text style={styles.sectionTitle}>¿Cerrar sesión?</Text><PrimaryButton label="Confirmar salida" onPress={()=>{setConfirmarSalida(false);void cerrarSesion();}}/><PrimaryButton label="Cancelar" variant="secondary" onPress={()=>setConfirmarSalida(false)}/></View>}
 
         <TouchableOpacity
           style={styles.logoutButton}
@@ -636,7 +592,7 @@ const styles = StyleSheet.create({
   content: {
     padding: 20,
     gap: 18,
-    paddingBottom: 40,
+    paddingBottom: 96,
   },
 
   header: {

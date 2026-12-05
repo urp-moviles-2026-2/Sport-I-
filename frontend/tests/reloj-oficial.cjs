@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,p)=>m._compile(ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,p);
+const {segundosReloj,formatoReloj}=require('../src/features/competicion/reloj.ts');
+const base=Date.parse('2026-12-05T10:00:00Z');
+const m={estado:'en_juego',relojFase:'primer_tiempo',relojSegundos:0,relojDesde:new Date(base).toISOString()};
+assert.equal(segundosReloj(m,10,base+12500),12);
+assert.equal(segundosReloj(m,10,base+900000),300);
+assert.equal(segundosReloj({...m,relojDesde:null,relojSegundos:12},10,base+60000),12);
+assert.equal(segundosReloj({...m,relojFase:'medio_tiempo',relojDesde:null,relojSegundos:300},10,base+60000),300);
+assert.equal(segundosReloj({...m,relojFase:'segundo_tiempo',relojSegundos:300},10,base+65000),365);
+assert.equal(segundosReloj({...m,relojFase:'segundo_tiempo',relojSegundos:300},10,base+900000),600);
+assert.equal(segundosReloj({...m,estado:'finalizado',relojSegundos:87},10,base+900000),87);
+assert.equal(formatoReloj(365),'06:05');
+console.log('OK: reloj oficial, pausa, descanso, segundo tiempo, límite y finalización');

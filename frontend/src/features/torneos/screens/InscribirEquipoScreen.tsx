@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from 'react';
 
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -81,6 +80,7 @@ export default function InscribirEquipoScreen() {
     useState(true);
 
   const [error, setError] = useState('');
+  const [confirmar, setConfirmar] = useState(false);
   const [intento, setIntento] = useState(0);
 
   const bloqueo = useRef(false);
@@ -244,7 +244,10 @@ export default function InscribirEquipoScreen() {
     }
 
     setTeamId(equipoSeleccionado.id);
-    setSeleccion({});
+    setConfirmar(false);
+    const elegidos: Record<ID, Seleccion> = {};
+    if (torneo) [...equipoSeleccionado.integrantes].filter(p=>p.activo).sort((a,b)=>a.dorsal-b.dorsal).slice(0,torneo.modalidad).forEach(p=>{elegidos[p.playerId]='titular';});
+    setSeleccion(elegidos);
     setError('');
   }
 
@@ -354,17 +357,7 @@ export default function InscribirEquipoScreen() {
         )
       );
 
-      Alert.alert(
-        'Inscripción enviada',
-        'Tu equipo quedó pendiente de aprobación. Podrás consultar su estado desde el detalle del torneo.',
-        [
-          {
-            text: 'Continuar',
-            onPress: volver,
-          },
-        ],
-        { cancelable: false }
-      );
+      router.replace({pathname: '/mis-inscripciones', params: {enviada: torneo.nombre}});
     } catch (e: unknown) {
       setError(
         e instanceof Error
@@ -401,24 +394,7 @@ export default function InscribirEquipoScreen() {
       return;
     }
 
-    Alert.alert(
-      'Confirmar inscripción',
-      `Equipo: ${equipo.nombre}\n` +
-        `Titulares: ${titulares}\n` +
-        `Suplentes: ${suplentes}\n\n` +
-        'La plantilla seleccionada quedará registrada como plantilla oficial del torneo.',
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Confirmar',
-          onPress: () =>
-            void guardarInscripcion(),
-        },
-      ]
-    );
+    setConfirmar(true);
   }
 
   if (
@@ -833,7 +809,16 @@ export default function InscribirEquipoScreen() {
           </View>
         )}
 
-        {equipo && (
+        {equipo && confirmar && (
+          <View style={local.card}>
+            <Text style={local.heading}>Confirmar inscripción</Text>
+            <Text style={local.muted}>{equipo.nombre} · {titulares} titulares · {suplentes} suplentes</Text>
+            <Text style={local.muted}>Tu solicitud quedará pendiente de aprobación.</Text>
+            <PrimaryButton label="Enviar inscripción" disabled={!puedeEnviar} onPress={() => {setConfirmar(false); void guardarInscripcion();}}/>
+            <PrimaryButton label="Revisar plantilla" variant="secondary" onPress={() => setConfirmar(false)}/>
+          </View>
+        )}
+        {equipo && !confirmar && (
           <PrimaryButton
             label={
               ocupado

@@ -1,11 +1,11 @@
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
-export type Usuario = { id: string; correo: string; nombre: string; rol: 'admin' | 'jugador' };
+export type Usuario = { id: string; correo: string; nombre: string; distrito?: string; rol: 'admin' | 'jugador' };
 const aUsuario = (u: User | null | undefined): Usuario | null => u ? {
-  rol: u.app_metadata?.rol === 'admin' ? 'admin' : 'jugador', id: u.id, correo: u.email || '', nombre: u.user_metadata?.nombre || u.email?.split('@')[0] || 'Jugador',
+  distrito: typeof u.user_metadata?.distrito === 'string' ? u.user_metadata.distrito : undefined, rol: u.app_metadata?.rol === 'admin' ? 'admin' : 'jugador', id: u.id, correo: u.email || '', nombre: u.user_metadata?.nombre || u.email?.split('@')[0] || 'Jugador',
 } : null;
-export async function registrar({ nombre, correo, clave }: { nombre: string; correo: string; clave: string }) {
-  const { data, error } = await supabase.auth.signUp({ email: correo, password: clave, options: { data: { nombre } } });
+export async function registrar({ nombre, correo, clave, distrito }: { nombre: string; correo: string; clave: string; distrito?: string }) {
+  const { data, error } = await supabase.auth.signUp({ email: correo, password: clave, options: { data: { nombre, ...(distrito?.trim() ? { distrito: distrito.trim() } : {}) } } });
   if (error) throw error;
   return { usuario: aUsuario(data.user), requiereConfirmacion: !data.session };
 }
