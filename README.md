@@ -6,12 +6,6 @@ PelotaYa es una aplicación móvil que conecta jugadores, equipos, organizadores
 
 ![React Native](https://img.shields.io/badge/React_Native-Mobile-61DAFB) ![Expo](https://img.shields.io/badge/Expo-EAS-000020) ![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-3178C6) ![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E)
 
-## Integrantes del proyecto
-
-- Cuadros Malaga Diego Tomas
-- Chaca Guerrero Mariana Isabel
-- Quilly Hidalgo Valerio Estefano
-
 ## Descargar la aplicación
 
 **[Descargar PelotaYa para Android (APK)](https://expo.dev/accounts/diego_cm/projects/frontend/builds/ad802ac6-efda-451f-92fb-d9c9b2be7f1c)**
@@ -22,7 +16,6 @@ El APK es exclusivo de Android. En iPhone puede utilizarse Expo Go con el proyec
 
 ## Índice
 
-- [Integrantes del proyecto](#integrantes-del-proyecto)
 - [Problema y propuesta de valor](#problema-y-propuesta-de-valor)
 - [Funcionalidades principales](#funcionalidades-principales)
 - [Sistema de clasificación](#sistema-de-clasificación)
@@ -253,3 +246,23 @@ node tests/chat.cjs
 ```
 
 Las pruebas locales y simuladas no sustituyen la validación de extremo a extremo contra Supabase. Verificar inscripción, arbitraje entre cuentas, cronómetro, finalización, ELO y comunidad en dispositivos reales.
+
+## Alcance y limitaciones
+
+- El motor competitivo oficial utiliza eliminación directa y desempate por penales; no contempla volver a sortear llaves ya generadas.
+- La clasificación privada es independiente por grupo y la votación MVP privada es presencial.
+- Las notificaciones son internas, no push; pueden requerir actualizar la pantalla.
+- La consulta de marcadores entre dispositivos utiliza actualización periódica, no una garantía de sincronización instantánea.
+- La selección de distrito no es un mapa GPS. Las fotografías de torneos son genéricas y el catálogo de pichangas públicas contiene ejemplos ilustrativos.
+- Google, Apple y recuperación de contraseña se incluyeron como interfaces de demostración; no deben considerarse integraciones operativas completas sin su configuración y validación.
+- El arbitraje remoto requiere que las migraciones correspondientes estén instaladas y que el usuario esté asignado al partido.
+
+## Proyecto académico
+
+Desarrollado como proyecto final del curso **Sistemas Móviles y Plataformas Menores**, Ingeniería Informática, Universidad Ricardo Palma (2026-II), por un equipo de tres integrantes.
+
+**Repositorio:** [Sport-I-](https://github.com/urp-moviles-2026-2/Sport-I-) · **Rama de entrega:** `main`
+
+---
+
+**PelotaYa — Organiza. Compite. Comparte. Mejora.**
